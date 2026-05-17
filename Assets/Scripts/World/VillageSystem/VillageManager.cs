@@ -90,6 +90,15 @@ public class VillageManager : MonoBehaviour
         EventBus.Publish(new VillageStageAdvancedEvent(currentStage));
     }
 
+    public void RegisterVillager(VillagerController villager)
+    {
+        if (villager == null || activeVillagers.Contains(villager)) return;
+        activeVillagers.Add(villager);
+        currentPopulation++;
+        GameManager.Instance.State.villagePopulation = currentPopulation;
+        OnVillagerArrived?.Invoke(villager);
+    }
+
     public bool TrySpawnVillager(VillagerData villagerData)
     {
         if (currentStage >= stages.Length) return false;

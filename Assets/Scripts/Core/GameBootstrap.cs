@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 
 public class GameBootstrap : MonoBehaviour
 {
@@ -7,14 +6,8 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private bool createGameManager = true;
     [SerializeField] private bool createSteamAchievements = true;
 
-    [Header("Startup")]
-    [SerializeField] private bool playIntroOnStart = true;
-    [SerializeField] private string introScene = "Intro";
-
-    private IEnumerator Start()
+    private void Start()
     {
-        yield return null;
-
         if (createGameManager && GameManager.Instance == null)
         {
             var go = new GameObject("GameManager");
@@ -28,23 +21,5 @@ public class GameBootstrap : MonoBehaviour
             steamGo.AddComponent<SteamAchievements>();
 #endif
         }
-
-        if (playIntroOnStart && !string.IsNullOrEmpty(introScene))
-        {
-            if (GameManager.Instance.HasSavedGame)
-            {
-                EventBus.Publish(new MainMenuRequestEvent());
-            }
-            else
-            {
-                SceneController.Instance.TransitionToScene(introScene, () =>
-                {
-                    EventBus.Publish(new IntroStartedEvent());
-                });
-            }
-        }
     }
 }
-
-public class MainMenuRequestEvent { }
-public class IntroStartedEvent { }

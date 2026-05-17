@@ -39,7 +39,6 @@ public class DialogueUI : MonoBehaviour
         DialogueManager.Instance.OnEntryStarted += OnEntryStarted;
         DialogueManager.Instance.OnChoicesShown += ShowChoices;
         DialogueManager.Instance.OnDialogueEnded += Hide;
-        EventBus.Subscribe<DialogueEvent>(OnDialogueEvent);
     }
 
     void OnDestroy()
@@ -51,7 +50,6 @@ public class DialogueUI : MonoBehaviour
             DialogueManager.Instance.OnChoicesShown -= ShowChoices;
             DialogueManager.Instance.OnDialogueEnded -= Hide;
         }
-        EventBus.Unsubscribe<DialogueEvent>(OnDialogueEvent);
     }
 
     void Update()
@@ -85,11 +83,6 @@ public class DialogueUI : MonoBehaviour
         {
             Hide();
         }
-    }
-
-    void OnDialogueEvent(DialogueEvent evt)
-    {
-        evt.dialogue.StartDialogue(null);
     }
 
     void OnEntryStarted(DialogueEntry entry)

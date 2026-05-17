@@ -146,10 +146,7 @@ public class SpellForgeUI : MonoBehaviour
             selectedText.text = string.Join(" + ", selectedFragments);
         }
 
-        float cost = forgeManager.GetType().GetMethod("TryForge",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-            != null ? GameManager.Config.forgeBaseCost + selectedFragments.Count * 5f : 0f;
-
+        float cost = GameManager.Config.forgeBaseCost + selectedFragments.Count * 5f;
         costText.text = $"Cost: {Mathf.RoundToInt(cost)} Spirit Power";
     }
 
