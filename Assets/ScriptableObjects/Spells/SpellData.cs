@@ -59,5 +59,6 @@ public enum SpellEffectType
     Create,
     Purify,
     Bind,
-    Teleport
+    Teleport,
+    Ward
 }

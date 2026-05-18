@@ -4,7 +4,9 @@ public class GameBootstrap : MonoBehaviour
 {
     [Header("Managers")]
     [SerializeField] private bool createGameManager = true;
+#if !DISABLESTEAMWORKS
     [SerializeField] private bool createSteamAchievements = true;
+#endif
 
     private void Start()
     {
@@ -14,12 +16,12 @@ public class GameBootstrap : MonoBehaviour
             go.AddComponent<GameManager>();
         }
 
+#if !DISABLESTEAMWORKS
         if (createSteamAchievements && SteamAchievements.Instance == null)
         {
             var steamGo = new GameObject("SteamAchievements");
-#if !DISABLESTEAMWORKS
             steamGo.AddComponent<SteamAchievements>();
-#endif
         }
+#endif
     }
 }

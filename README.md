@@ -152,7 +152,7 @@ Handles persisting game data to disk:
 ## Getting Started
 
 ### Prerequisites
-- Unity 2022.3 LTS or later
+- Unity 6000.4.5f1 (recommended; see `ProjectSettings/ProjectVersion.txt`)
 - Git (with LFS enabled)
 - Visual Studio 2022 / Rider (for C# development)
 - Steam (for testing Steam features)
