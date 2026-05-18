@@ -62,8 +62,7 @@ public class SteamAchievements : MonoBehaviour
 
         try
         {
-            var ach = new Achievement_t(achievementId);
-            SteamUserStats.SetAchievement(ach.m_AchievementID);
+            SteamUserStats.SetAchievement(achievementId);
             SteamUserStats.StoreStats();
             unlockedAchievements.Add(achievementId);
 

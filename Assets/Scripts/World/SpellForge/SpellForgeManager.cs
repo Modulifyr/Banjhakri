@@ -10,8 +10,8 @@ public class SpellForgeManager : MonoBehaviour
     [Header("Fragment combinations for procedural discovery")]
     [SerializeField] private FragmentCombinationRule[] combinationRules;
 
-    private HashSet<string> knownFragments => GameManager.Instance.State.knownSpiritFragments;
-    private HashSet<string> knownSpells => GameManager.Instance.State.discoveredSpells;
+    private List<string> knownFragments => GameManager.Instance.State.knownSpiritFragments;
+    private List<string> knownSpells => GameManager.Instance.State.discoveredSpells;
 
     public event UnityAction<ForgeResult> OnForgeAttempt;
 

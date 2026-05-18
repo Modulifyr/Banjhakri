@@ -1,5 +1,9 @@
 ﻿<Solution>
-  <Project Path="com.rlabrecque.steamworks.net.csproj" />
-  <Project Path="com.rlabrecque.steamworks.net.editor.csproj" />
+  <Project Path="UniRx.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="com.rlabrecque.steamworks.net.csproj" />
+  <Project Path="SharpUIScriptsAssembly.csproj" />
+  <Project Path="Tests.csproj" />
+  <Project Path="UniRx.Examples.csproj" />
+  <Project Path="com.rlabrecque.steamworks.net.editor.csproj" />
 </Solution>

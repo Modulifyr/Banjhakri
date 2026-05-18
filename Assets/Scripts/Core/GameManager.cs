@@ -58,6 +58,8 @@ public class GameManager : MonoBehaviour
         OnGameSaved?.Invoke();
     }
 
+    public void Save() => SaveGame();
+
     public void LoadGame()
     {
         if (SaveManager.TryLoad(out var loaded))

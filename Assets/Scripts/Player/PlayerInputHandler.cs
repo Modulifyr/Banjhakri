@@ -59,7 +59,7 @@ public class PlayerInputHandler : MonoBehaviour
         if (moveAction != null)
             moveAction.performed += controller.OnMove;
         if (interactAction != null)
-            interactAction.performed += controller.OnInteract;
+            interactAction.performed += controller.HandleInteract;
         if (spiritSightAction != null)
             spiritSightAction.performed += controller.OnSpiritSight;
         if (fastMoveAction != null)

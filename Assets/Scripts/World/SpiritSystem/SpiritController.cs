@@ -121,7 +121,7 @@ public class SpiritController : MonoBehaviour, IInteractable
     {
         if (GameManager.Instance.State.spiritPower < 10f)
         {
-            EventBus.Publish(new DialogueEvent(null, "Not enough spirit power to engage..."));
+            Debug.Log("Not enough spirit power to engage...");
             return;
         }
 

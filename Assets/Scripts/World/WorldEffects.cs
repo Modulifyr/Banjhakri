@@ -13,7 +13,6 @@ public class WorldEffects : MonoBehaviour
     [SerializeField] private Color spiritAmbient = new Color(0.1f, 0.3f, 0.2f, 1f);
     [SerializeField] private Camera mainCamera;
 
-    private ColorAdjustments colorAdjustments;
     private bool spiritSightActive;
 
     void Start()

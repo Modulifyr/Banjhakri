@@ -161,7 +161,7 @@ public class PlayerController : MonoBehaviour
         moveInput = Vector2.ClampMagnitude(moveInput, 1f);
     }
 
-    public void OnInteract(InputAction.CallbackContext ctx)
+    public void HandleInteract(InputAction.CallbackContext ctx)
     {
         if (!ctx.performed) return;
         OnInteract?.Invoke();
