@@ -10,7 +10,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float stopSnapDistance = 0.05f;
 
     [Header("Isometric")]
-    [SerializeField] private bool useIsometricSnapping = false;
+    [SerializeField] private bool useIsometricSnapping = true;
 
     private Rigidbody2D rb;
     private Vector2 moveInput;
