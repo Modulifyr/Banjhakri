@@ -9,6 +9,7 @@ public class SpellCaster : MonoBehaviour
     [SerializeField] private LayerMask castLayer;
 
     private PlayerController player;
+    private StealthComponent _stealth;
     private List<SpellData> knownSpells = new List<SpellData>();
     private SpellData selectedSpell;
     private float[] cooldowns;
@@ -17,6 +18,7 @@ public class SpellCaster : MonoBehaviour
     void Awake()
     {
         player = GetComponent<PlayerController>();
+        _stealth = GetComponent<StealthComponent>();
     }
 
     void Start()
@@ -121,6 +123,7 @@ public class SpellCaster : MonoBehaviour
         if (GameManager.Instance.State.spiritPower < spell.spiritCost)
             return false;
 
+        _stealth.SetCasting(true);
         GameManager.Instance.ModifySpiritPower(-spell.spiritCost);
         cooldowns[idx] = spell.cooldown;
 
@@ -128,6 +131,7 @@ public class SpellCaster : MonoBehaviour
         ResolveSpellEffects(spell, position, target);
 
         EventBus.Publish(new SpellCastEvent(spell));
+        _stealth.SetCasting(false);
         return true;
     }
 

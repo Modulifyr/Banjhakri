@@ -82,7 +82,7 @@ namespace SharpUI.Source.Client.UI.User.Login
         {
             var dialogInstance = Instantiate(dialogPrefab, GetComponent<RectTransform>());
             var dialog = dialogInstance.GetComponent<Dialog>();
-            dialog.SetIconType(DialogIconType.Info);
+            dialog.SetIconType(SharpUI.Source.Common.UI.Elements.Dialogs.DialogIconType.Info);
             dialog.SetNeutralButtonVisible(false);
             dialog.SetPositiveButtonText("OK");
             dialog.SetNegativeButtonText("Cancel");
@@ -102,7 +102,7 @@ namespace SharpUI.Source.Client.UI.User.Login
         {
             var dialogInstance = Instantiate(dialogPrefab, GetComponent<RectTransform>());
             var dialog = dialogInstance.GetComponent<Dialog>();
-            dialog.SetIconType(DialogIconType.Info);
+            dialog.SetIconType(SharpUI.Source.Common.UI.Elements.Dialogs.DialogIconType.Info);
             dialog.SetNeutralButtonVisible(false);
             dialog.SetPositiveButtonText("OK");
             dialog.SetNegativeButtonText("Cancel");

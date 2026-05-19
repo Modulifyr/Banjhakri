@@ -14,6 +14,7 @@ public class TimeManager : MonoBehaviour
 
     private float currentTime;
     private float dayDuration => 24f / hoursPerRealSecond;
+    private bool _lastWasDay;
 
     public float TimeOfDay => currentTime;
     public bool IsNight => currentTime < 6f || currentTime > 19f;
@@ -21,6 +22,7 @@ public class TimeManager : MonoBehaviour
     void Start()
     {
         currentTime = GameManager.Instance.State.timeOfDay;
+        _lastWasDay = !IsNight;
         EventBus.Subscribe<SpiritSightToggled>(OnSpiritSightToggled);
     }
 
@@ -41,6 +43,18 @@ public class TimeManager : MonoBehaviour
         }
 
         GameManager.Instance.State.timeOfDay = currentTime;
+        
+        bool isDay = !IsNight;
+        if (isDay != _lastWasDay)
+        {
+            _lastWasDay = isDay;
+            EventBus.Publish(new TimeOfDayChangedEvent
+            {
+                IsDay = isDay,
+                TimeValue = currentTime / 24f
+            });
+        }
+
         UpdateLighting();
     }
 

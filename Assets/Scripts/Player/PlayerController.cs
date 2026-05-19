@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(StealthComponent))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
@@ -13,6 +14,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool useIsometricSnapping = true;
 
     private Rigidbody2D rb;
+    private StealthComponent _stealth;
     private Vector2 moveInput;
     private Vector2 isoMoveDir;
     private bool moveFast;
@@ -38,6 +40,7 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        _stealth = GetComponent<StealthComponent>();
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -48,6 +51,7 @@ public class PlayerController : MonoBehaviour
     {
         HandleSpiritSight();
         UpdateSpiritSightUI();
+        _stealth.SetMoving(moveInput.magnitude > 0.1f);
     }
 
     void FixedUpdate()
