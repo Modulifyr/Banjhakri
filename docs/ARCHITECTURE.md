@@ -38,7 +38,7 @@ C4Context
     Person(player, "Player", "A player interacting with the game")
     System(bhjGame, "Banjhakri Game", "The main Unity game application")
     System_Ext(steam, "Steam", "Steam platform for achievements and cloud saves")
-    System_Ext(disk, "Local Storage", "PlayerPrefs for save data")
+    System_Ext(disk, "Local Storage", "File-based saves (JSON) + legacy PlayerPrefs")
 
     Rel(player, bhjGame, "Plays using keyboard/mouse")
     Rel(bhjGame, steam, "Uses for achievements, cloud saves")
@@ -250,7 +250,13 @@ classDiagram
 
 **File**: `Assets/Scripts/Core/SaveManager.cs`
 
-Handles serialization to/from disk using PlayerPrefs.
+Handles serialization to/from disk using file-based saves with multiple slots, and supports legacy PlayerPrefs migration.
+
+**Features**:
+- 5 save slots (min supported)
+- File-based JSON saves in Application.persistentDataPath/saves/
+- Legacy PlayerPrefs save migration to file system
+- Scene progress tracking
 
 **Note**: SaveManager is instantiated by GameManager - always access via `GameManager.Instance.SaveManager`.
 
@@ -258,23 +264,33 @@ Handles serialization to/from disk using PlayerPrefs.
 sequenceDiagram
     participant GM as GameManager
     participant SM as SaveManager
+    participant FS as File System
     participant PP as PlayerPrefs
     participant GS as GameState
 
     GM->>SM: Save(state)
     SM->>GS: JsonUtility.ToJson()
-    SM->>PP: SetString(SAVE_KEY, json)
-    SM->>PP: Save()
+    SM->>FS: WriteAllText(slot_x.json)
     GM->>GM: OnGameSaved?.Invoke()
 
-    Note over GM,PP: Loading
+    Note over GM,FS: Loading
     GM->>SM: TryLoad(out state)
-    SM->>PP: GetString(SAVE_KEY)
-    alt Save exists
+    SM->>FS: File.Exists(slot_x.json)
+    alt File exists
+        SM->>FS: ReadAllText()
         SM->>GS: JsonUtility.FromJson()
         SM-->>GM: return true
-    else No save
-        SM-->>GM: return false
+    else No file
+        SM->>PP: Check legacy save
+        alt Legacy save exists
+            SM->>PP: GetString(LegacySaveKey)
+            SM->>GS: JsonUtility.FromJson()
+            SM->>FS: Save to slot
+            SM->>PP: Delete key
+            SM-->>GM: return true
+        else No save
+            SM-->>GM: return false
+        end
     end
 ```
 
@@ -355,11 +371,11 @@ Manages village progression, villagers, and worship.
 
 **Features**:
 
-- 4 village stages with target populations
+- 4 village stages with target populations (using `VillageStage` struct)
 - Villager spawning and management
 - Worship state tracking
-- Visual updates based on stage
-- Prayer flags, shrine, campfire scaling
+- Visual updates based on stage (prayer flags, shrine, campfire scaling)
+- Subscribes to Spirit Sight, Villager Seen, and Quest Completed events
 
 ```mermaid
 stateDiagram-v2
@@ -377,11 +393,31 @@ stateDiagram-v2
 
 ***
 
+### VillagerController
+
+**File**: `Assets/Scripts/World/VillageSystem/VillagerController.cs`
+
+Manages individual villager behavior, faith production, and aura system.
+
+**Features**:
+- Aura system with Warm/Cold/Dark states
+- Faith production with pause/resume mechanics
+- Seen by player mechanic
+- Skeptic villager support
+- Maya special villager (triggers MayaSawAaravEvent)
+- Spirit Sight visual toggling
+
+***
+
 ### SpellForgeManager
 
 **File**: `Assets/Scripts/World/SpellForge/SpellForgeManager.cs`
 
 Manages spell forging, recipes, and discovery.
+
+**Key Structures**:
+- `ForgeResult`: Struct with outcome enum (FullSuccess, PartialSuccess, Failure, InsufficientPower, NoRecipeMatch)
+- `FragmentCombinationRule`: Rules for procedural spell discovery from fragments
 
 ```mermaid
 graph TB
@@ -391,20 +427,21 @@ graph TB
     RollRecipe[Roll for Success]
     FullSuccess[Full Success - Add Spell]
     PartialSuccess[Partial Success]
-    Failure[Failure - Return Power]
-    Procedural{Procedural Rule?}
+    Failure[Failure - Return Power + Hint]
+    Procedural{Matches Procedural Rule?}
     ProceduralSuccess[Procedural Spell]
     NoMatch[No Match]
+    Insufficient[Insufficient Power]
 
     Start --> CheckCost
-    CheckCost -->|No| NoMatch
+    CheckCost -->|No| Insufficient
     CheckCost -->|Yes| CheckRecipes
     CheckRecipes -->|Yes| RollRecipe
     RollRecipe -->|>= 0.7| FullSuccess
     RollRecipe -->|>= 0.3 &lt; 0.7| PartialSuccess
     RollRecipe -->|&lt; 0.3| Failure
     CheckRecipes -->|No| Procedural
-    Procedural -->|Yes| ProceduralSuccess
+    Procedural -->|Yes & roll >=0.5| ProceduralSuccess
     Procedural -->|No| NoMatch
 ```
 
@@ -414,30 +451,47 @@ graph TB
 
 **File**: `Assets/Scripts/World/SpiritSystem/SpiritController.cs`
 
-Manages spirit interactions, encounters, and quests.
+Manages spirit interactions, encounters, and quests. Implements `IInteractable`.
 
-**Spirit Types**:
+**Spirit Encounter Types** (`SpiritEncounterType`):
 
 - **Friendly**: Give fragments and power
 - **Trainer**: Teach spells
 - **Quest**: Give quests with rewards
 - **Corrupted**: Combat encounters
 
+**Features**:
+- Bobbing animation
+- Spirit Sight visual toggle
+- Quest state tracking (active, complete)
+- Corrupted spirit effect
+- Quest indicator
+
 ```mermaid
 stateDiagram-v2
-    [*] --> Approach
-    Approach --> Interact
-    Interact --> Friendly: Friendly/Trainer
-    Interact --> Quest: Quest
-    Interact --> Combat: Corrupted
+    [*] --> Idle
+    Idle --> Interact: Player interacts
+    Interact --> HandleType
+    HandleType: Encounter Type?
+    HandleType --> FriendlyEncounter: Friendly/Trainer
+    HandleType --> QuestEncounter: Quest
+    HandleType --> CorruptedEncounter: Corrupted
 
-    Friendly --> GiveReward: Give fragments/power
-    Quest --> CheckRequirements{Quest Complete?}
-    CheckRequirements -->|Yes| GiveQuestReward
-    CheckRequirements -->|No| Wait
-    Combat --> SpendPower: Spend Spirit Power
-    SpendPower --> DefeatSpirit: Defeat Spirit
-    DefeatSpirit --> GetFragment: Get Fragment
+    FriendlyEncounter --> GiveFriendlyReward: Give fragments/power/faith
+    FriendlyEncounter --> ShowDialogue: Show first meeting/repeat dialogue
+    QuestEncounter --> CheckQuestState
+    CheckQuestState: Quest State?
+    CheckQuestState --> ActivateQuest: Not Active<br/>Activate quest + show dialogue
+    CheckQuestState --> CheckRequirements: Active
+    CheckRequirements: Requirements met?
+    CheckRequirements --> CompleteQuest: Yes<br/>Give rewards
+    CheckRequirements --> Wait: No
+    CheckQuestState --> ShowCompleteDialogue: Complete<br/>Show complete dialogue
+    CorruptedEncounter --> CheckPower
+    CheckPower: Spirit Power >= cost?
+    CheckPower --> SpendPower: Yes<br/>Spend Spirit Power
+    SpendPower --> GiveCorruptedReward: Get fragment
+    CheckPower --> ShowMessage: No<br/>Not enough power
 ```
 
 ***
@@ -541,8 +595,9 @@ graph TB
 | `SpiritSightToggled`        | PlayerController.cs | Spirit Sight toggled     |
 | `SpiritDefeatedEvent`       | SpiritController.cs | Spirit defeated          |
 | `QuestCompletedEvent`       | SpiritController.cs | Quest completed          |
-| `VillagerSeenEvent`         | (implied)           | Villager was seen        |
-| `VillagerFaithResumedEvent` | (implied)           | Villager faith resumed   |
+| `VillagerSeenEvent`         | VillagerController.cs | Villager was seen        |
+| `VillagerFaithResumedEvent` | VillagerController.cs | Villager faith resumed   |
+| `MayaSawAaravEvent`         | VillagerController.cs | Maya saw Aarav           |
 
 ***
 
@@ -556,13 +611,13 @@ sequenceDiagram
     participant GM as GameManager
     participant SM as SaveManager
     participant GS as GameState
-    participant PP as PlayerPrefs
+    participant FS as File System
 
     UI->>GM: SaveGame()
     GM->>SM: Save(State)
-    SM->>GS: JsonUtility.ToJson(GS)
-    SM->>PP: SetString(SAVE_KEY, json)
-    SM->>PP: PlayerPrefs.Save()
+    SM->>GS: JsonUtility.ToJson(GS, true)
+    SM->>FS: CreateDirectory(saves/)
+    SM->>FS: WriteAllText(slot_x.json, json)
     GM->>GM: OnGameSaved?.Invoke()
 ```
 
