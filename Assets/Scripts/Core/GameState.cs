@@ -30,6 +30,8 @@ public class GameState
     public int daysPassed;
     public float timeOfDay;
 
+    public string selectedShamanId;
+
     public GameState()
     {
         Reset();
@@ -55,5 +57,6 @@ public class GameState
         skepticInvestigating = false;
         daysPassed = 0;
         timeOfDay = 0f;
+        selectedShamanId = null;
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -6,6 +7,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [SerializeField] private GameConfig config;
+    [SerializeField] private List<ShamanData> availableShamans;
     public static GameConfig Config => Instance != null ? Instance.config : null;
 
     public GameState State { get; private set; }
@@ -17,6 +19,7 @@ public class GameManager : MonoBehaviour
     public event Action<int> OnVillageStageChanged;
     public event Action<string> OnSpellDiscovered;
     public event Action<string> OnSpiritFragmentLearned;
+    public event Action<ShamanData> OnShamanSelected;
 
     private void Awake()
     {
@@ -38,10 +41,13 @@ public class GameManager : MonoBehaviour
         OnGameStarted?.Invoke();
     }
 
-    public void StartNewGame()
+    public void StartNewGame(ShamanData shaman)
     {
         State.Reset();
+        State.selectedShamanId = shaman.shamanId;
         ApplyConfigDefaults();
+        ApplyShamanStartingFragments(shaman);
+        OnShamanSelected?.Invoke(shaman);
         SaveGame();
     }
 
@@ -50,6 +56,29 @@ public class GameManager : MonoBehaviour
         State.spiritPower = config.startingSpiritPower;
         State.faith = config.startingFaith;
         State.maxSpiritPower = config.maxSpiritPowerBase;
+    }
+
+    private void ApplyShamanStartingFragments(ShamanData shaman)
+    {
+        if (shaman.startingSpiritFragments != null)
+        {
+            foreach (var fragmentId in shaman.startingSpiritFragments)
+            {
+                AddSpiritFragment(fragmentId);
+            }
+        }
+    }
+
+    public ShamanData GetSelectedShaman()
+    {
+        if (string.IsNullOrEmpty(State.selectedShamanId))
+            return null;
+        return availableShamans?.Find(s => s.shamanId == State.selectedShamanId);
+    }
+
+    public List<ShamanData> GetAvailableShamans()
+    {
+        return availableShamans ?? new List<ShamanData>();
     }
 
     public void SaveGame()

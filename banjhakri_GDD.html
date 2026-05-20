@@ -3,1700 +3,728 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Banjhakri — Game Design Document</title>
+<title>Banjhakri — Game Design Document v1.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:       #f7f4ee;
-    --bg2:      #eeead f;
-    --surface:  #efebe2;
-    --border:   #d5cfc3;
-    --text:     #1c1a16;
-    --text2:    #4a4640;
-    --text3:    #8a8278;
-    --green:    #1b3122;
-    --green2:   #2c4f3a;
-    --green3:   #3d6e52;
-    --amber:    #b85f1a;
-    --amber2:   #e07f30;
-    --amber-bg: #f9ede0;
-    --red:      #8b2a2a;
-    --red-bg:   #f5e5e5;
-    --blue:     #1e3d5c;
-    --blue-bg:  #e5eef5;
+    --bg:#f7f4ee;--surface:#efebe2;--border:#d5cfc3;--text:#1c1a16;--text2:#4a4640;--text3:#8a8278;
+    --green:#1b3122;--green2:#2c4f3a;--green3:#3d6e52;--amber:#b85f1a;--amber2:#e07f30;
+    --amber-bg:#f9ede0;--red:#8b2a2a;--red-bg:#f5e5e5;--blue:#1e3d5c;--blue-bg:#e5eef5;
+    --purple:#3c2d6e;--purple-bg:#eeeafc;
   }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Lora', Georgia, serif;
-    font-size: 16px;
-    line-height: 1.75;
-  }
-
-  /* ── Layout ── */
-  .layout {
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    min-height: 100vh;
-  }
-
-  /* ── Sidebar ── */
-  .sidebar {
-    background: var(--green);
-    color: #c8d8c2;
-    padding: 2rem 1.5rem;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--green2) transparent;
-  }
-
-  .sidebar-logo {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #7aad8a;
-    margin-bottom: 0.4rem;
-  }
-
-  .sidebar-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 600;
-    color: #e8dfc8;
-    line-height: 1.2;
-    margin-bottom: 0.3rem;
-  }
-
-  .sidebar-version {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: #5a8a68;
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-
-  .nav-section {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #5a8a68;
-    margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .nav-item {
-    display: block;
-    font-family: 'Lora', serif;
-    font-size: 13px;
-    color: #a0bca8;
-    text-decoration: none;
-    padding: 0.3rem 0;
-    border-left: 2px solid transparent;
-    padding-left: 0.75rem;
-    margin-left: -0.75rem;
-    transition: color 0.15s, border-color 0.15s;
-    line-height: 1.4;
-  }
-
-  .nav-item:hover {
-    color: #e8dfc8;
-    border-left-color: var(--amber2);
-  }
-
-  /* ── Main ── */
-  .main {
-    max-width: 820px;
-    padding: 0 4rem 6rem 4rem;
-  }
-
-  /* ── Cover ── */
-  .cover {
-    padding: 5rem 0 4rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 4rem;
-  }
-
-  .cover-eyebrow {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 1rem;
-  }
-
-  .cover-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 72px;
-    font-weight: 600;
-    color: var(--green);
-    line-height: 0.95;
-    letter-spacing: -0.01em;
-    margin-bottom: 1.5rem;
-  }
-
-  .cover-tagline {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-style: italic;
-    color: var(--text2);
-    margin-bottom: 2rem;
-    max-width: 540px;
-  }
-
-  .cover-meta {
-    display: flex;
-    gap: 2.5rem;
-    flex-wrap: wrap;
-  }
-
-  .cover-meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .cover-meta-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text3);
-  }
-
-  .cover-meta-value {
-    font-size: 14px;
-    color: var(--text2);
-    font-weight: 500;
-  }
-
-  /* ── Sections ── */
-  .section {
-    margin-bottom: 5rem;
-    scroll-margin-top: 2rem;
-  }
-
-  .section-eyebrow {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 0.5rem;
-  }
-
-  .section-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 36px;
-    font-weight: 600;
-    color: var(--green);
-    line-height: 1.1;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  h3 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--green);
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-  }
-
-  h4 {
-    font-family: 'Lora', serif;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--text);
-    margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  p {
-    color: var(--text2);
-    margin-bottom: 1rem;
-  }
-
-  /* ── Components ── */
-  .lead {
-    font-size: 18px;
-    color: var(--text);
-    line-height: 1.65;
-    margin-bottom: 1.5rem;
-  }
-
-  .callout {
-    border-left: 3px solid var(--amber);
-    background: var(--amber-bg);
-    padding: 1rem 1.25rem;
-    border-radius: 0 6px 6px 0;
-    margin: 1.5rem 0;
-  }
-
-  .callout-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 0.4rem;
-  }
-
-  .callout p { color: var(--text2); margin: 0; font-size: 14px; }
-
-  .callout-green {
-    border-left-color: var(--green3);
-    background: #e8f0ea;
-  }
-  .callout-green .callout-label { color: var(--green2); }
-
-  .callout-blue {
-    border-left-color: var(--blue);
-    background: var(--blue-bg);
-  }
-  .callout-blue .callout-label { color: var(--blue); }
-
-  .callout-red {
-    border-left-color: var(--red);
-    background: var(--red-bg);
-  }
-  .callout-red .callout-label { color: var(--red); }
-
-  .grid2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin: 1.5rem 0;
-  }
-
-  .grid3 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 1rem;
-    margin: 1.5rem 0;
-  }
-
-  .card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.1rem 1.2rem;
-  }
-
-  .card-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--green);
-    margin-bottom: 0.4rem;
-  }
-
-  .card p {
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.55;
-    margin: 0;
-  }
-
-  .tag {
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: 99px;
-    margin-bottom: 0.5rem;
-  }
-
-  .tag-amber { background: var(--amber-bg); color: var(--amber); }
-  .tag-green { background: #e8f0ea; color: var(--green2); }
-  .tag-blue  { background: var(--blue-bg); color: var(--blue); }
-  .tag-red   { background: var(--red-bg); color: var(--red); }
-
-  .resource-block {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin: 1.5rem 0;
-  }
-
-  .resource-header {
-    padding: 0.85rem 1.2rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .resource-header-amber { background: var(--amber-bg); }
-  .resource-header-green { background: #e8f0ea; }
-
-  .resource-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .resource-amber .resource-name { color: var(--amber); }
-  .resource-green .resource-name { color: var(--green2); }
-
-  .resource-body {
-    padding: 1rem 1.2rem;
-    font-size: 14px;
-    color: var(--text2);
-    line-height: 1.6;
-    border-top: 1px solid var(--border);
-  }
-
-  .loop-step {
-    display: flex;
-    gap: 1rem;
-    padding: 1.1rem 0;
-    border-bottom: 1px solid var(--border);
-    align-items: flex-start;
-  }
-  .loop-step:last-child { border-bottom: none; }
-
-  .loop-num {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--green);
-    color: #c8d8c2;
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  .loop-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--green);
-    margin-bottom: 3px;
-  }
-
-  .loop-body {
-    font-size: 14px;
-    color: var(--text2);
-    line-height: 1.55;
-  }
-
-  .branch-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-  }
-
-  .branch-card {
-    background: var(--surface);
-    border-radius: 6px;
-    padding: 0.75rem;
-    font-size: 13px;
-    color: var(--text2);
-  }
-
-  .branch-card strong {
-    display: block;
-    font-size: 13px;
-    color: var(--text);
-    margin-bottom: 3px;
-  }
-
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;font-size:16px;line-height:1.75}
+  .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  .sidebar{background:var(--green);color:#c8d8c2;padding:2rem 1.5rem;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--green2) transparent}
+  .sidebar-logo{font-family:'Cormorant Garamond',serif;font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#7aad8a;margin-bottom:.4rem}
+  .sidebar-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:#e8dfc8;line-height:1.2;margin-bottom:.3rem}
+  .sidebar-version{font-family:'DM Mono',monospace;font-size:11px;color:#5a8a68;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-section{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#5a8a68;margin-top:1.5rem;margin-bottom:.5rem}
+  .nav-item{display:block;font-family:'Lora',serif;font-size:13px;color:#a0bca8;text-decoration:none;padding:.3rem 0;border-left:2px solid transparent;padding-left:.75rem;margin-left:-.75rem;transition:color .15s,border-color .15s;line-height:1.4}
+  .nav-item:hover{color:#e8dfc8;border-left-color:var(--amber2)}
+  .main{max-width:820px;padding:0 4rem 6rem 4rem}
+  .cover{padding:5rem 0 4rem;border-bottom:1px solid var(--border);margin-bottom:4rem}
+  .cover-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem}
+  .cover-title{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:600;color:var(--green);line-height:.95;letter-spacing:-.01em;margin-bottom:1.5rem}
+  .cover-tagline{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;color:var(--text2);margin-bottom:2rem;max-width:540px}
+  .cover-meta{display:flex;gap:2.5rem;flex-wrap:wrap}
+  .cover-meta-item{display:flex;flex-direction:column;gap:2px}
+  .cover-meta-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+  .cover-meta-value{font-size:14px;color:var(--text2);font-weight:500}
+  .section{margin-bottom:5rem;scroll-margin-top:2rem}
+  .section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:.5rem}
+  .section-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:600;color:var(--green);line-height:1.1;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+  h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--green);margin-top:2rem;margin-bottom:.75rem}
+  h4{font-family:'Lora',serif;font-size:15px;font-weight:500;color:var(--text);margin-top:1.5rem;margin-bottom:.5rem}
+  p{color:var(--text2);margin-bottom:1rem}
+  .lead{font-size:18px;color:var(--text);line-height:1.65;margin-bottom:1.5rem}
+  .callout{border-left:3px solid var(--amber);background:var(--amber-bg);padding:1rem 1.25rem;border-radius:0 6px 6px 0;margin:1.5rem 0}
+  .callout-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:.4rem}
+  .callout p{color:var(--text2);margin:0;font-size:14px}
+  .callout-green{border-left-color:var(--green3);background:#e8f0ea}.callout-green .callout-label{color:var(--green2)}
+  .callout-blue{border-left-color:var(--blue);background:var(--blue-bg)}.callout-blue .callout-label{color:var(--blue)}
+  .callout-red{border-left-color:var(--red);background:var(--red-bg)}.callout-red .callout-label{color:var(--red)}
+  .callout-purple{border-left-color:var(--purple);background:var(--purple-bg)}.callout-purple .callout-label{color:var(--purple)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin:1.5rem 0}
+  .card{background:white;border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.2rem}
+  .card-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--green);margin-bottom:.4rem}
+  .card p{font-size:13px;color:var(--text2);line-height:1.55;margin:0}
+  .tag{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:.5rem}
+  .tag-amber{background:var(--amber-bg);color:var(--amber)}
+  .tag-green{background:#e8f0ea;color:var(--green2)}
+  .tag-blue{background:var(--blue-bg);color:var(--blue)}
+  .tag-red{background:var(--red-bg);color:var(--red)}
+  .tag-purple{background:var(--purple-bg);color:var(--purple)}
+  .tag-gray{background:var(--surface);color:var(--text2)}
+  .loop-step{display:flex;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .loop-step:last-child{border-bottom:none}
+  .loop-num{width:28px;height:28px;border-radius:50%;background:var(--green);color:#c8d8c2;font-family:'DM Mono',monospace;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .loop-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--green);margin-bottom:3px}
+  .loop-body{font-size:14px;color:var(--text2);line-height:1.55}
+  .branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.75rem}
+  .branch-card{background:var(--surface);border-radius:6px;padding:.75rem;font-size:13px;color:var(--text2)}
+  .branch-card strong{display:block;font-size:13px;color:var(--text);margin-bottom:3px}
+  /* ── Character roster ── */
+  .char-roster{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin:1.5rem 0}
+  .char-sheet{background:white;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .char-sheet-header{padding:.85rem 1.1rem;border-bottom:1px solid var(--border)}
+  .char-sheet-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--green);margin-bottom:1px}
+  .char-sheet-region{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
+  .char-sheet-body{padding:.85rem 1.1rem}
+  .stat-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .stat-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);width:52px;flex-shrink:0}
+  .stat-dots{display:flex;gap:3px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .dot-filled{background:var(--green)}
+  .dot-empty{background:var(--border)}
+  .char-affinity{font-size:12px;color:var(--text2);margin:.6rem 0 .4rem;font-style:italic}
+  .char-special{background:var(--amber-bg);border-radius:5px;padding:.5rem .75rem;margin:.6rem 0;font-size:12px;color:var(--text2);line-height:1.5}
+  .char-special-label{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:2px}
+  .char-desc{font-size:12px;color:var(--text2);line-height:1.5;margin:.5rem 0 0}
+  .char-for{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:.5rem}
+  /* ── Resource blocks ── */
+  .resource-block{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:1.5rem 0}
+  .resource-header{padding:.85rem 1.2rem;display:flex;align-items:center;gap:.75rem}
+  .resource-header-amber{background:var(--amber-bg)}.resource-header-green{background:#e8f0ea}
+  .resource-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+  .resource-amber .resource-name{color:var(--amber)}.resource-green .resource-name{color:var(--green2)}
+  .resource-body{padding:1rem 1.2rem;font-size:14px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border)}
   /* ── Stage tabs ── */
-  .stage-tabs {
-    display: flex;
-    gap: 0;
-    border: 1px solid var(--border);
-    border-radius: 8px 8px 0 0;
-    overflow: hidden;
-    margin-top: 1.5rem;
-  }
-
-  .stage-tab {
-    flex: 1;
-    padding: 0.7rem 0.5rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-align: center;
-    cursor: pointer;
-    border: none;
-    background: var(--surface);
-    color: var(--text3);
-    border-right: 1px solid var(--border);
-    transition: background 0.15s, color 0.15s;
-  }
-  .stage-tab:last-child { border-right: none; }
-  .stage-tab.active { background: var(--green); color: #c8d8c2; }
-
-  .stage-panel {
-    border: 1px solid var(--border);
-    border-top: none;
-    border-radius: 0 0 8px 8px;
-    padding: 1.25rem;
-    display: none;
-  }
-  .stage-panel.active { display: block; }
-
-  .stage-panel-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--green);
-    margin-bottom: 3px;
-  }
-
-  .stage-pop {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--text3);
-    margin-bottom: 1rem;
-  }
-
-  .stage-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .stage-col-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text3);
-    margin-bottom: 0.5rem;
-  }
-
-  .stage-item {
-    display: flex;
-    gap: 7px;
-    align-items: flex-start;
-    font-size: 13px;
-    color: var(--text2);
-    padding: 3px 0;
-    line-height: 1.4;
-  }
-
-  .stage-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 5px;
-  }
-
-  .worship-note {
-    background: var(--amber-bg);
-    border-radius: 6px;
-    padding: 0.65rem 0.85rem;
-    font-size: 13px;
-    color: var(--text2);
-    font-style: italic;
-    line-height: 1.5;
-  }
-
+  .stage-tabs{display:flex;border:1px solid var(--border);border-radius:8px 8px 0 0;overflow:hidden;margin-top:1.5rem}
+  .stage-tab{flex:1;padding:.7rem .5rem;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-align:center;cursor:pointer;border:none;background:var(--surface);color:var(--text3);border-right:1px solid var(--border);transition:background .15s,color .15s}
+  .stage-tab:last-child{border-right:none}
+  .stage-tab.active{background:var(--green);color:#c8d8c2}
+  .stage-panel{border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:1.25rem;display:none}
+  .stage-panel.active{display:block}
+  .stage-panel-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--green);margin-bottom:3px}
+  .stage-pop{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:1rem}
+  .stage-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .stage-col-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
+  .stage-item{display:flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--text2);padding:3px 0;line-height:1.4}
+  .stage-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px}
+  .worship-note{background:var(--amber-bg);border-radius:6px;padding:.65rem .85rem;font-size:13px;color:var(--text2);font-style:italic;line-height:1.5}
   /* ── Act blocks ── */
-  .act-block {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 1.5rem;
-  }
-
-  .act-header {
-    padding: 1rem 1.3rem;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .act-header-blue  { background: var(--blue-bg); border-bottom: 1px solid #c4d8e8; }
-  .act-header-amber { background: var(--amber-bg); border-bottom: 1px solid #e8cdb0; }
-  .act-header-red   { background: var(--red-bg); border-bottom: 1px solid #e8c0c0; }
-
-  .act-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    padding: 2px 9px;
-    border-radius: 99px;
-    flex-shrink: 0;
-  }
-
-  .act-label-blue  { background: #c4d8e8; color: var(--blue); }
-  .act-label-amber { background: #e8cdb0; color: var(--amber); }
-  .act-label-red   { background: #e8c0c0; color: var(--red); }
-
-  .act-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--green);
-  }
-
-  .act-sub {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--text3);
-    margin-left: auto;
-  }
-
-  .act-body {
-    padding: 1rem 1.3rem;
-  }
-
-  .beat {
-    display: flex;
-    gap: 0.85rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--border);
-    align-items: flex-start;
-  }
-  .beat:last-child { border-bottom: none; }
-
-  .beat-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 6px;
-  }
-
-  .beat-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text);
-    margin-bottom: 3px;
-  }
-
-  .beat-body {
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.55;
-  }
-
-  .choice-box {
-    background: var(--surface);
-    border-radius: 6px;
-    padding: 0.65rem 0.85rem;
-    margin-top: 0.5rem;
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.5;
-    border-left: 2px solid var(--amber);
-  }
-  .choice-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--amber);
-    margin-bottom: 3px;
-  }
-
-  /* ── Characters ── */
-  .char-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.1rem 1.2rem;
-  }
-
-  .char-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--green);
-    margin-bottom: 1px;
-  }
-
-  .char-role {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text3);
-    margin-bottom: 0.6rem;
-  }
-
-  .char-body {
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.55;
-  }
-
-  /* ── Opening Scene ── */
-  .scene-wrapper {
-    background: var(--green);
-    border-radius: 10px;
-    padding: 3rem 3.5rem;
-    margin: 1.5rem 0;
-  }
-
-  .scene-header {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #7aad8a;
-    margin-bottom: 0.5rem;
-  }
-
-  .scene-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 28px;
-    font-weight: 600;
-    color: #e8dfc8;
-    font-style: italic;
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-  }
-
-  .scene-body p {
-    font-family: 'Lora', serif;
-    font-size: 15px;
-    color: #c0baa8;
-    line-height: 1.85;
-    margin-bottom: 1.2rem;
-  }
-
-  .scene-divider {
-    text-align: center;
-    color: #5a8a68;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    margin: 1.5rem 0;
-    letter-spacing: 0.3em;
-  }
-
-  .scene-direction {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: #7aad8a;
-    letter-spacing: 0.06em;
-    font-style: italic;
-    line-height: 1.7;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
-  }
-
-  /* ── Team ── */
-  .role-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.1rem 1.2rem;
-  }
-
-  .role-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--green);
-    margin-bottom: 3px;
-  }
-
-  .role-sub {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text3);
-    margin-bottom: 0.6rem;
-  }
-
-  .role-list {
-    font-size: 13px;
-    color: var(--text2);
-    padding-left: 1rem;
-    line-height: 1.7;
-  }
-
+  .act-block{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+  .act-header{padding:1rem 1.3rem;display:flex;align-items:center;gap:1rem}
+  .act-header-blue{background:var(--blue-bg);border-bottom:1px solid #c4d8e8}
+  .act-header-amber{background:var(--amber-bg);border-bottom:1px solid #e8cdb0}
+  .act-header-red{background:var(--red-bg);border-bottom:1px solid #e8c0c0}
+  .act-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:2px 9px;border-radius:99px;flex-shrink:0}
+  .act-label-blue{background:#c4d8e8;color:var(--blue)}
+  .act-label-amber{background:#e8cdb0;color:var(--amber)}
+  .act-label-red{background:#e8c0c0;color:var(--red)}
+  .act-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--green)}
+  .act-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-left:auto}
+  .act-body{padding:1rem 1.3rem}
+  .beat{display:flex;gap:.85rem;padding:.75rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .beat:last-child{border-bottom:none}
+  .beat-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px}
+  .beat-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px}
+  .beat-body{font-size:13px;color:var(--text2);line-height:1.55}
+  .choice-box{background:var(--surface);border-radius:6px;padding:.65rem .85rem;margin-top:.5rem;font-size:13px;color:var(--text2);line-height:1.5;border-left:2px solid var(--amber)}
+  .choice-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:3px}
+  /* ── NPC Characters ── */
+  .char-card{background:white;border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.2rem}
+  .char-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--green);margin-bottom:1px}
+  .char-role{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem}
+  .char-body{font-size:13px;color:var(--text2);line-height:1.55}
   /* ── Seeds ── */
-  .seed {
-    display: flex;
-    gap: 0.85rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--border);
-    align-items: flex-start;
-  }
-  .seed:last-child { border-bottom: none; }
-  .seed-icon { font-size: 16px; color: var(--text3); flex-shrink: 0; margin-top: 1px; }
-  .seed-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
-  .seed-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
-
-  /* ── villager arrivals ── */
-  .vil-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; }
-  .vil-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; color: var(--green); margin-bottom: 2px; }
-  .vil-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
-
-  /* ── worship rows ── */
-  .worship-row { display: flex; gap: 0.9rem; padding: 0.85rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
-  .worship-row:last-child { border-bottom: none; }
-  .worship-icon { width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-  .worship-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
-  .worship-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
-
-  /* ── seen rows ── */
-  .seen-row { display: flex; gap: 0.9rem; padding: 0.85rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
-  .seen-row:last-child { border-bottom: none; }
-  .seen-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
-  .seen-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
-
-  /* ── region rows ── */
-  .region { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
-  .region:last-child { border-bottom: none; }
-  .region-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
-  .region-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: var(--green); margin-bottom: 3px; }
-  .region-body { font-size: 14px; color: var(--text2); line-height: 1.55; }
-
-  /* ── Next steps ── */
-  .next-item {
-    display: flex;
-    gap: 0.85rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--border);
-    align-items: flex-start;
-    font-size: 14px;
-    color: var(--text2);
-  }
-  .next-item:last-child { border-bottom: none; }
-  .next-num {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--amber-bg); color: var(--amber);
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; margin-top: 1px;
-  }
-
-  /* ── Divider ── */
-  .divider {
-    height: 1px;
-    background: var(--border);
-    margin: 2rem 0;
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-    .sidebar { position: static; height: auto; }
-    .main { padding: 2rem; }
-    .cover-title { font-size: 48px; }
-    .grid2, .grid3, .stage-cols, .branch-grid { grid-template-columns: 1fr; }
-    .scene-wrapper { padding: 2rem; }
-  }
-
-  @media print {
-    .sidebar { display: none; }
-    .layout { display: block; }
-    .main { max-width: 100%; padding: 2rem; }
-    .stage-panel { display: block !important; border-top: 1px solid var(--border); margin-bottom: 1rem; }
-    .stage-tabs { display: none; }
-  }
+  .seed{display:flex;gap:.85rem;padding:.85rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .seed:last-child{border-bottom:none}
+  .seed-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+  .seed-body{font-size:13px;color:var(--text2);line-height:1.5}
+  /* ── Opening Scene ── */
+  .scene-wrapper{background:var(--green);border-radius:10px;padding:3rem 3.5rem;margin:1.5rem 0}
+  .scene-header{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7aad8a;margin-bottom:.5rem}
+  .scene-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:#e8dfc8;font-style:italic;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.1)}
+  .scene-body p{font-family:'Lora',serif;font-size:15px;color:#c0baa8;line-height:1.85;margin-bottom:1.2rem}
+  .scene-divider{text-align:center;color:#5a8a68;font-family:'Cormorant Garamond',serif;font-size:22px;margin:1.5rem 0;letter-spacing:.3em}
+  .scene-direction{font-family:'DM Mono',monospace;font-size:11px;color:#7aad8a;letter-spacing:.06em;font-style:italic;line-height:1.7;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.1)}
+  /* ── Roadmap ── */
+  .roadmap-item{display:flex;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .roadmap-item:last-child{border-bottom:none}
+  .roadmap-badge{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding:3px 9px;border-radius:99px;flex-shrink:0;margin-top:3px}
+  .roadmap-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px}
+  .roadmap-price{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:4px}
+  .roadmap-body{font-size:13px;color:var(--text2);line-height:1.55}
+  /* ── Team ── */
+  .role-card{background:white;border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.2rem}
+  .role-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--green);margin-bottom:3px}
+  .role-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem}
+  .role-list{font-size:13px;color:var(--text2);padding-left:1rem;line-height:1.7}
+  .region{display:flex;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .region:last-child{border-bottom:none}
+  .region-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:4px}
+  .region-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--green);margin-bottom:3px}
+  .region-body{font-size:14px;color:var(--text2);line-height:1.55}
+  .next-item{display:flex;gap:.85rem;padding:.75rem 0;border-bottom:1px solid var(--border);align-items:flex-start;font-size:14px;color:var(--text2)}
+  .next-item:last-child{border-bottom:none}
+  .next-num{width:22px;height:22px;border-radius:50%;background:var(--amber-bg);color:var(--amber);font-family:'DM Mono',monospace;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .vil-card{background:white;border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem}
+  .vil-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--green);margin-bottom:2px}
+  .vil-body{font-size:13px;color:var(--text2);line-height:1.5}
+  .worship-row{display:flex;gap:.9rem;padding:.85rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .worship-row:last-child{border-bottom:none}
+  .worship-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  .worship-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+  .worship-body{font-size:13px;color:var(--text2);line-height:1.5}
+  .seen-row{display:flex;gap:.9rem;padding:.85rem 0;border-bottom:1px solid var(--border);align-items:flex-start}
+  .seen-row:last-child{border-bottom:none}
+  .seen-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+  .seen-body{font-size:13px;color:var(--text2);line-height:1.5}
+  .divider{height:1px;background:var(--border);margin:2rem 0}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto}.main{padding:2rem}.cover-title{font-size:48px}.grid2,.grid3,.stage-cols,.branch-grid,.char-roster{grid-template-columns:1fr}.scene-wrapper{padding:2rem}}
+  @media print{.sidebar{display:none}.layout{display:block}.main{max-width:100%;padding:2rem}.stage-panel{display:block!important;border-top:1px solid var(--border);margin-bottom:1rem}.stage-tabs{display:none}}
 </style>
 </head>
 <body>
 <div class="layout">
-
-<!-- ── Sidebar ── -->
 <nav class="sidebar">
   <div class="sidebar-logo">Modulifyr Speedline</div>
   <div class="sidebar-title">Banjhakri</div>
-  <div class="sidebar-version">GDD v1.0 &nbsp;·&nbsp; May 2026</div>
-
+  <div class="sidebar-version">GDD v1.1 &nbsp;·&nbsp; Updated with character roster, DLC &amp; roadmap</div>
   <div class="nav-section">Overview</div>
   <a class="nav-item" href="#identity">Game identity</a>
   <a class="nav-item" href="#scope">Scope &amp; platform</a>
   <a class="nav-item" href="#pillars">Core pillars</a>
-
+  <div class="nav-section">Characters</div>
+  <a class="nav-item" href="#roster">Playable roster — 5 shamans</a>
+  <a class="nav-item" href="#npcs">NPC characters</a>
   <div class="nav-section">Gameplay</div>
   <a class="nav-item" href="#loop">Core gameplay loop</a>
   <a class="nav-item" href="#resources">Resource systems</a>
   <a class="nav-item" href="#forge">Spell forge</a>
   <a class="nav-item" href="#village">Village plateau system</a>
-
   <div class="nav-section">World &amp; Story</div>
   <a class="nav-item" href="#regions">World regions</a>
   <a class="nav-item" href="#story">Story arc</a>
-  <a class="nav-item" href="#characters">Characters</a>
   <a class="nav-item" href="#seeds">Seeds for game 2</a>
-
   <div class="nav-section">Writing</div>
   <a class="nav-item" href="#opening">Opening scene</a>
-
+  <div class="nav-section">Business</div>
+  <a class="nav-item" href="#roadmap">Monetization &amp; roadmap</a>
   <div class="nav-section">Studio</div>
   <a class="nav-item" href="#team">Team &amp; roles</a>
   <a class="nav-item" href="#next">What to build next</a>
 </nav>
-
-<!-- ── Main ── -->
 <main class="main">
 
-  <!-- Cover -->
-  <div class="cover">
-    <div class="cover-eyebrow">Modulifyr Speedline &nbsp;·&nbsp; Game Design Document</div>
-    <div class="cover-title">Banjhakri</div>
-    <div class="cover-tagline">"Taken by the forest spirit. Trained against your will. The world's only hope."</div>
-    <div class="cover-meta">
-      <div class="cover-meta-item">
-        <span class="cover-meta-label">Genre</span>
-        <span class="cover-meta-value">Top-down story adventure</span>
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-eyebrow">Modulifyr Speedline &nbsp;·&nbsp; Game Design Document</div>
+  <div class="cover-title">Banjhakri</div>
+  <div class="cover-tagline">"Taken by the forest spirit. Trained against your will. The world's only hope."</div>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><span class="cover-meta-label">Genre</span><span class="cover-meta-value">Top-down story adventure</span></div>
+    <div class="cover-meta-item"><span class="cover-meta-label">Platform</span><span class="cover-meta-value">PC — Steam</span></div>
+    <div class="cover-meta-item"><span class="cover-meta-label">Engine</span><span class="cover-meta-value">Unity 2D</span></div>
+    <div class="cover-meta-item"><span class="cover-meta-label">Team</span><span class="cover-meta-value">3 people</span></div>
+    <div class="cover-meta-item"><span class="cover-meta-label">Characters</span><span class="cover-meta-value">5 playable shamans</span></div>
+    <div class="cover-meta-item"><span class="cover-meta-label">Timeline</span><span class="cover-meta-value">~12 months</span></div>
+    <div class="cover-meta-item"><span class="cover-meta-label">Version</span><span class="cover-meta-value">GDD v1.1</span></div>
+  </div>
+</div>
+
+<!-- 01 Identity -->
+<section class="section" id="identity">
+  <div class="section-eyebrow">Section 01</div>
+  <div class="section-title">Game identity</div>
+  <p class="lead">Banjhakri is a top-down story-driven adventure rooted in Nepali shamanic folklore. Choose one of five Banjhakri-trained shamans, each from a different region of the Himalayan world, each with a different relationship to power.</p>
+  <h3>Short description</h3>
+  <p>A sacred journey through a dying world — five shamans, one ancient spirit, one chance to restore the balance.</p>
+  <h3>Long description</h3>
+  <p>The Banjhakri does not choose carefully. It chooses decisively — and it chose five. Across the Himalayan world, five young people were taken from their homes in the night and trained in the deep forest against their will. Now each is placed on an empty plateau with the same instruction: protect what gathers here.</p>
+  <p>Survivors arrive. A village grows. And somewhere in the spirit world, the Khaali — a hollow being made of every spirit it has ever consumed — is moving toward everything you are building.</p>
+  <p>Play as any of the five shamans. Each brings a different spirit affinity, a different set of strengths, and a different emotional relationship to the same story. The village, the lore, and the ending carry across all of them — but how you get there changes completely.</p>
+  <div class="callout">
+    <div class="callout-label">Why this game matters</div>
+    <p>Games rooted in Nepali and Himalayan folklore are nearly nonexistent on Steam. Banjhakri's cultural authenticity is its permanent differentiator. No Western studio can replicate this. The five shamans represent five distinct traditions within that world — a breadth of Himalayan culture rarely seen in any medium.</p>
+  </div>
+</section>
+
+<!-- 02 Scope -->
+<section class="section" id="scope">
+  <div class="section-eyebrow">Section 02</div>
+  <div class="section-title">Scope &amp; platform</div>
+  <p class="lead">Game 1 ships as a complete single-player experience with five playable characters. Online co-op is a confirmed post-launch update, not a day-one feature.</p>
+  <div class="grid3">
+    <div class="card"><div class="card-title">4 – 6 hours</div><p>Per playthrough. Five characters means five meaningful replays — each one feels different enough to justify a second run.</p></div>
+    <div class="card"><div class="card-title">4 world zones</div><p>The village plateau, the deep forest, the ruined temple, and the between-world. Each distinct in atmosphere and mechanic.</p></div>
+    <div class="card"><div class="card-title">5 playable shamans</div><p>All available from the start. No unlocking. Each shaman is a full, balanced choice — not a difficulty modifier.</p></div>
+  </div>
+  <h3>Platform notes</h3>
+  <p>Banjhakri ships on Steam. It uses Steamworks for launch and authentication but stores all game data locally. The game runs and is completable forever after purchase — including after the studio ceases operations. This is a design commitment to players, not just a feature.</p>
+  <div class="callout callout-green">
+    <div class="callout-label">Co-op roadmap</div>
+    <p>Steam Datagram Relay (free through Steamworks) makes 2–3 player online co-op viable post-launch at no server cost. The EventBus architecture already built supports this cleanly. Co-op ships as a free update approximately 12–18 months after launch — two press moments instead of one.</p>
+  </div>
+  <h3>Franchise vision</h3>
+  <p>Game 1 is chapter one of a long franchise. Lore, characters, and world established here carry forward. The five shamans may reunite in game 2. The franchise moves from 2D top-down toward richer formats as the studio grows — but each game is complete on its own.</p>
+</section>
+
+<!-- 03 Pillars -->
+<section class="section" id="pillars">
+  <div class="section-eyebrow">Section 03</div>
+  <div class="section-title">Core pillars</div>
+  <p>Every design decision passes through four filters. If a feature doesn't serve at least one pillar, it doesn't ship.</p>
+  <div class="grid2">
+    <div class="card"><div class="tag tag-green">Pillar 01</div><div class="card-title">Story first</div><p>Every mechanic serves the narrative. Combat, exploration, the village system, spell crafting — all in service of who your chosen shaman is becoming.</p></div>
+    <div class="card"><div class="tag tag-green">Pillar 02</div><div class="card-title">Living lore</div><p>Game 1 plants franchise seeds. Every piece of lore is a promise to players who come back for game 2.</p></div>
+    <div class="card"><div class="tag tag-green">Pillar 03</div><div class="card-title">Nepali soul</div><p>Authentic Himalayan folklore and culture — expressed accessibly for a global audience. The culture lives in the feel, not a glossary.</p></div>
+    <div class="card"><div class="tag tag-green">Pillar 04</div><div class="card-title">Ruthless optimization</div><p>2D art, low hardware requirements, clean Unity 2D pipeline. Runs beautifully on older machines. Performance is a design value, not an afterthought.</p></div>
+  </div>
+</section>
+
+<!-- 04 Roster -->
+<section class="section" id="roster">
+  <div class="section-eyebrow">Section 04</div>
+  <div class="section-title">Playable roster — the five shamans</div>
+  <p class="lead">All five were taken by the Banjhakri. All five were trained in the deep forest. All five are placed on the same empty plateau with the same instruction. What differs is everything else.</p>
+  <div class="callout callout-blue">
+    <div class="callout-label">Lore basis</div>
+    <p>The existence of five shamans is seeded in Act 2 when Naga reveals the Banjhakri has trained others across the world over the centuries. In the player's chosen run, only their shaman is on the plateau. The others exist elsewhere in the world — a setup for game 2.</p>
+  </div>
+
+  <div class="char-roster">
+
+    <div class="char-sheet">
+      <div class="char-sheet-header">
+        <div class="char-sheet-name">Aarav</div>
+        <div class="char-sheet-region">Central Nepal highlands &nbsp;·&nbsp; Hindu-animist tradition</div>
+        <span class="tag tag-green">Recommended first playthrough</span>
+        <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spells</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Faith</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spirit</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Stealth</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
       </div>
-      <div class="cover-meta-item">
-        <span class="cover-meta-label">Platform</span>
-        <span class="cover-meta-value">PC — Steam</span>
+      <div class="char-sheet-body">
+        <div class="char-affinity">Spirit affinity: Earth / Memory &nbsp;·&nbsp; Starting fragment: Earth</div>
+        <div class="char-special"><div class="char-special-label">Special — Village bond</div>Survivors from his home region arrive on the plateau slightly earlier, giving a small but meaningful faith boost in the opening act.</div>
+        <div class="char-desc">Balanced across every stat. The intended first experience — nothing about Aarav fights the player. He is protective, quietly determined, and deeply empathetic. His story is the canonical one.</div>
       </div>
-      <div class="cover-meta-item">
-        <span class="cover-meta-label">Engine</span>
-        <span class="cover-meta-value">Unity 2D</span>
+    </div>
+
+    <div class="char-sheet">
+      <div class="char-sheet-header">
+        <div class="char-sheet-name">Sita</div>
+        <div class="char-sheet-region">Terai jungle lowlands &nbsp;·&nbsp; Tharu forest tradition</div>
+        <span class="tag tag-blue">Stealth-focused playstyle</span>
+        <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spells</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Faith</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spirit</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Stealth</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div></div></div>
       </div>
-      <div class="cover-meta-item">
-        <span class="cover-meta-label">Team</span>
-        <span class="cover-meta-value">3 people</span>
+      <div class="char-sheet-body">
+        <div class="char-affinity">Spirit affinity: Beast / Wind &nbsp;·&nbsp; Starting fragment: Beast</div>
+        <div class="char-special"><div class="char-special-label">Special — Silent step</div>Movement never increases detection visibility. Sita moves like a forest animal — fast and completely silent. The seen mechanic is almost irrelevant for her if played carefully.</div>
+        <div class="char-desc">Excels at hunting, scouting, and staying unseen. Poor at spell development — she relies on raw beast instinct more than shamanic learning. Quiet, observational, deeply connected to animals, wary of people.</div>
       </div>
-      <div class="cover-meta-item">
-        <span class="cover-meta-label">Timeline</span>
-        <span class="cover-meta-value">~12 months</span>
+    </div>
+
+    <div class="char-sheet">
+      <div class="char-sheet-header">
+        <div class="char-sheet-name">Dawa</div>
+        <div class="char-sheet-region">High Himalayas, Mustang &nbsp;·&nbsp; Buddhist-Bon tradition</div>
+        <span class="tag tag-amber">Spell-mastery playstyle</span>
+        <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spells</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Faith</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spirit</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Stealth</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
       </div>
-      <div class="cover-meta-item">
-        <span class="cover-meta-label">Version</span>
-        <span class="cover-meta-value">GDD v1.0</span>
+      <div class="char-sheet-body">
+        <div class="char-affinity">Spirit affinity: Wind / Memory &nbsp;·&nbsp; Starting fragment: Memory</div>
+        <div class="char-special"><div class="char-special-label">Special — Scholar's mind</div>When a forge experiment fails, 50% of the spirit power cost is refunded and a partial fragment insight is still gained. Failure is never wasted.</div>
+        <div class="char-desc">Slow but the most powerful spellcaster. Finds the Banjhakri's training intellectually fascinating rather than terrifying — the only one of the five who asked the Banjhakri questions. Methodical, philosophical, patient.</div>
+      </div>
+    </div>
+
+    <div class="char-sheet">
+      <div class="char-sheet-header">
+        <div class="char-sheet-name">Prem</div>
+        <div class="char-sheet-region">Western Nepal, Karnali &nbsp;·&nbsp; Ancient healer-priest lineage</div>
+        <span class="tag tag-green">Village-builder playstyle</span>
+        <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spells</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Faith</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Spirit</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Stealth</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div></div></div>
+      </div>
+      <div class="char-sheet-body">
+        <div class="char-affinity">Spirit affinity: Healing / Ritual &nbsp;·&nbsp; Starting fragments: Healing + Ritual (partial)</div>
+        <div class="char-special"><div class="char-special-label">Special — Gentle presence</div>The faith pause duration when a villager sees him is halved. People sense something benevolent is nearby — they move on from the sighting faster and return to worship sooner.</div>
+        <div class="char-desc">The hardest character to keep hidden — not through carelessness, but because people are drawn to his presence. Lowest combat power. Highest faith ceiling. His run emphasizes village growth over everything else. Warm, patient, unhurried.</div>
+      </div>
+    </div>
+
+    <div class="char-sheet" style="grid-column: span 2;">
+      <div class="char-sheet-header">
+        <div class="char-sheet-name">Kamala</div>
+        <div class="char-sheet-region">Eastern Nepal, Taplejung &nbsp;·&nbsp; Limbu / Kirat — Mundhum tradition</div>
+        <span class="tag tag-red">Combat-focused playstyle</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 2rem">
+          <div>
+            <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Spells</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Faith</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+          </div>
+          <div>
+            <div class="stat-row"><span class="stat-label">Spirit</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-filled"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Stealth</span><div class="stat-dots"><div class="dot dot-filled"></div><div class="dot dot-filled"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div><div class="dot dot-empty"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="char-sheet-body">
+        <div class="char-affinity">Spirit affinity: Storm / Purification &nbsp;·&nbsp; Starting fragment: Storm (unique — only Kamala begins with this)</div>
+        <div class="char-special"><div class="char-special-label">Special — Storm born</div>For 3 seconds after defeating a corrupted spirit, her next spell costs no spirit power. Combat rewards speed and aggression — the faster she fights, the less it costs her.</div>
+        <div class="char-desc">The most challenging run. Kamala's lowest stat is stealth — she is naturally visible, naturally dramatic, and temperamentally impatient with the anonymous approach. Her playthrough has the most tension around the seen mechanic because she wants to act openly. Direct, fierce, and honest in ways that the hidden-guardian role constantly punishes. The Banjhakri took her last. She was the hardest to break.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout callout-purple">
+    <div class="callout-label">Co-op note</div>
+    <p>When co-op ships as a free post-launch update, players each pick a different shaman. No duplicate shamans in one session. The village belongs to all players, detection is shared — if any player is seen, it counts — and the story beats fire at the same moments regardless of the party composition.</p>
+  </div>
+</section>
+
+<!-- 05 Loop -->
+<section class="section" id="loop">
+  <div class="section-eyebrow">Section 05</div>
+  <div class="section-title">Core gameplay loop</div>
+  <p class="lead">The loop is circular and self-reinforcing. Every action feeds back into the whole. Character choice changes how efficiently each step runs — not what the steps are.</p>
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="loop-step"><div class="loop-num">1</div><div><div class="loop-title">Explore the world</div><div class="loop-body">Your chosen shaman moves through regions. The world has two layers — the living world visible to everyone, and the spirit world visible only in spirit-sight mode. Both are always present. Both always matter.</div></div></div>
+    <div class="loop-step"><div class="loop-num">2</div><div><div class="loop-title">Encounter spirits</div><div class="loop-body">Spirits exist everywhere. Encounters always branch:</div><div class="branch-grid"><div class="branch-card"><strong>Evil / corrupted spirit</strong>Combat. Use developed spells. Defeat it to absorb its power.<br><span class="tag tag-amber" style="margin-top:6px">+Spirit power</span></div><div class="branch-card"><strong>Spirit quest</strong>A lost spirit needs help. No combat — understanding and empathy.<br><span class="tag tag-amber" style="margin-top:6px">+Spirit power</span><span class="tag tag-green" style="margin-top:6px;margin-left:4px">+Faith</span></div></div></div></div>
+    <div class="loop-step"><div class="loop-num">3</div><div><div class="loop-title">Help the village — anonymously</div><div class="loop-body">Hunt food, bless crops, purify water, set spirit wards. The village never sees you. They feel the results and call it grace. The more they believe, the more power you carry. Character affects how efficiently each action runs — Prem's farming blessings cost less faith. Sita's hunts cost less spirit power.</div></div></div>
+    <div class="loop-step"><div class="loop-num">4</div><div><div class="loop-title">Develop spells — the forge</div><div class="loop-body">Spend spirit power to experiment with knowledge gathered from spirits. Not a shop — a workbench. Combinations can succeed fully, partially, or fail. Dawa's Scholar's Mind makes failure less punishing. Kamala's Storm Born makes combat fund the forge automatically.</div></div></div>
+    <div class="loop-step" style="border-bottom:none"><div class="loop-num">5</div><div><div class="loop-title">Grow stronger — explore deeper</div><div class="loop-body">Better spells unlock harder spirit encounters. More faith raises the capacity ceiling. The world changes as you grow. The loop returns — but you are different.</div></div></div>
+  </div>
+</section>
+
+<!-- 06 Resources -->
+<section class="section" id="resources">
+  <div class="section-eyebrow">Section 06</div>
+  <div class="section-title">Resource systems</div>
+  <p>Two resources. They behave completely differently and require different thinking. Players understand both within the first thirty minutes without a formal tutorial.</p>
+  <div class="resource-block resource-amber">
+    <div class="resource-header resource-header-amber"><div class="resource-name" style="color:var(--amber)">Spirit power</div><span class="tag tag-amber" style="margin-left:auto">Spendable — flows in and out</span></div>
+    <div class="resource-body"><p>The active currency. Earned by defeating corrupted spirits and completing spirit quests. Spent in the spell forge and on resource-gathering actions. Goes up and down constantly — it is fuel.</p><p style="margin:0"><strong>Sources:</strong> Combat victories, spirit quest completions, Kamala's Storm Born ability.<br><strong>Spent on:</strong> Spell experiments, hunting, farming blessings, water purification, ward maintenance.</p></div>
+  </div>
+  <div class="resource-block resource-green" style="margin-top:1rem">
+    <div class="resource-header resource-header-green"><div class="resource-name" style="color:var(--green2)">Faith / worship</div><span class="tag tag-green" style="margin-left:auto">Permanent — only grows</span></div>
+    <div class="resource-body"><p>The capacity ceiling. Earned slowly through anonymous village help and spirit quest completions. Determines maximum spirit power held and how long your shaman survives in the spirit realm. Prem's Gentle Presence and Aarav's Village Bond both affect how quickly faith builds early.</p><p style="margin:0"><strong>Sources:</strong> Village help actions, spirit quest resolutions, village population growth.<br><strong>Effect:</strong> Raises maximum spirit power. Extends spirit realm survival. Required for late-game zones.</p></div>
+  </div>
+</section>
+
+<!-- 07 Forge -->
+<section class="section" id="forge">
+  <div class="section-eyebrow">Section 07</div>
+  <div class="section-title">The spell forge</div>
+  <p class="lead">Spells are not purchased. They are discovered. The forge transforms spirit knowledge into usable power — and each character experiences it differently.</p>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="loop-step" style="border-bottom:1px solid var(--border)"><div class="loop-num" style="background:var(--amber)">1</div><div><div class="loop-title">Observe a spirit</div><div class="loop-body">Every spirit you interact with — friendly or hostile — teaches a knowledge fragment. Fire, root, memory, wind, storm. These are the raw ingredients. Kamala's Storm fragment is the only one that cannot be obtained from a spirit encounter — it is hers alone from the start.</div></div></div>
+    <div class="loop-step" style="border-bottom:1px solid var(--border)"><div class="loop-num" style="background:var(--amber)">2</div><div><div class="loop-title">Combine at the forge</div><div class="loop-body">Spend spirit power to attempt a combination. Outcomes: full success (probability 70%+), partial (30–70%), failure (below 30%). Dawa recoups 50% of spirit power on failure and still gains partial insight — for him the forge is almost always worth trying.</div></div></div>
+    <div class="loop-step" style="border:none"><div class="loop-num" style="background:var(--amber)">3</div><div><div class="loop-title">Refine through use</div><div class="loop-body">Spells improve in the right context. A containment spell used on the right spirit type becomes more efficient over time. Mastery is earned through play, not grinding.</div></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-title">Hunting</div><p>Beast-tracking spells locate prey. Kills left at village stores before dawn. Sita's Beast affinity makes these spells cost less.</p></div>
+    <div class="card"><div class="card-title">Farming</div><p>Earth-blessing spells accelerate crop growth. Aarav's Earth affinity gives him a slight edge. Farmers call it good luck.</p></div>
+    <div class="card"><div class="card-title">Water</div><p>Purification spells keep the stream clean. Corruption spreads — neglect this and the village falls ill. Prem's Healing affinity makes purification the cheapest action he has.</p></div>
+    <div class="card"><div class="card-title">Warding</div><p>Spirit-ward spells protect the perimeter. They decay and must be refreshed — ongoing pressure on spirit power regardless of character.</p></div>
+  </div>
+</section>
+
+<!-- 08 Village -->
+<section class="section" id="village">
+  <div class="section-eyebrow">Section 08</div>
+  <div class="section-title">Village plateau system</div>
+  <p class="lead">The plateau begins empty. Over the course of the game it becomes a thriving community — visible proof of everything done in secret, and the source of power to do more.</p>
+  <h3>The four stages</h3>
+  <div class="stage-tabs">
+    <button class="stage-tab active" onclick="showStage(0)">Stage 1</button>
+    <button class="stage-tab" onclick="showStage(1)">Stage 2</button>
+    <button class="stage-tab" onclick="showStage(2)">Stage 3</button>
+    <button class="stage-tab" onclick="showStage(3)">Stage 4</button>
+  </div>
+  <div class="stage-panel active" id="stage-0">
+    <div class="stage-panel-title">The arrival</div><div class="stage-pop">1–3 people &nbsp;·&nbsp; Base capacity</div>
+    <div class="stage-cols"><div><div class="stage-col-label">What gets built</div><div class="stage-item"><div class="stage-dot" style="background:#3B8BD4"></div><span>A campfire — the first warmth</span></div><div class="stage-item"><div class="stage-dot" style="background:#3B8BD4"></div><span>One lean-to for shelter</span></div><div class="stage-item"><div class="stage-dot" style="background:#3B8BD4"></div><span>Water collected from the nearby stream</span></div></div><div><div class="stage-col-label">What the shaman does</div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Leaves firewood and food at the edge each night</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Drives off a predator from the tree line</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Guides safe paths for incoming survivors</span></div></div></div>
+    <div class="worship-note">No shrine yet — but Maya leaves a single stone at the plateau edge every morning.</div>
+  </div>
+  <div class="stage-panel" id="stage-1">
+    <div class="stage-panel-title">The settlement</div><div class="stage-pop">4–10 people &nbsp;·&nbsp; Growing capacity</div>
+    <div class="stage-cols"><div><div class="stage-col-label">What gets built</div><div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>Proper wooden huts</span></div><div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>A dug well</span></div><div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>A small farm patch</span></div><div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>First prayer flags</span></div></div><div><div class="stage-col-label">What the shaman does</div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Blesses the farmland at night</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Hunts larger prey, leaves it at storage</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Sets first perimeter wards</span></div></div></div>
+    <div class="worship-note">First rough shrine appears. Prayer flags between huts. The priest speaks of a guardian.</div>
+  </div>
+  <div class="stage-panel" id="stage-2">
+    <div class="stage-panel-title">The village</div><div class="stage-pop">11–20 people &nbsp;·&nbsp; Substantial capacity</div>
+    <div class="stage-cols"><div><div class="stage-col-label">What gets built</div><div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A healer's hut with herb garden</span></div><div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A communal gathering space</span></div><div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A perimeter fence</span></div><div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A carved shrine — face nobody agrees on</span></div></div><div><div class="stage-col-label">What the shaman does</div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Defends against first direct spirit attack</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Maya almost sees the shaman — close-call event</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Receives first lore from the elder</span></div></div></div>
+    <div class="worship-note">Shrine has grown with offerings. Oil lamps line the plateau edge each night. Stories of "the guardian" circulate.</div>
+  </div>
+  <div class="stage-panel" id="stage-3">
+    <div class="stage-panel-title">The plateau</div><div class="stage-pop">21–30 people &nbsp;·&nbsp; Maximum capacity — game 1</div>
+    <div class="stage-cols"><div><div class="stage-col-label">What gets built</div><div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>A market and trade space</span></div><div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>A storyteller's fire</span></div><div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>Stone perimeter reinforcement</span></div><div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>Prayer flags visible as light trails in spirit-sight</span></div></div><div><div class="stage-col-label">What the shaman does</div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Fights the Khaali's direct assault</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Faces the choice: reveal or stay hidden</span></div><div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Prepares to cross into the between-world</span></div></div></div>
+    <div class="worship-note">Full faith active. Maya leaves written offerings. The skeptic is actively investigating.</div>
+  </div>
+  <h3>Who arrives — and what they bring</h3>
+  <div class="grid3">
+    <div class="vil-card"><div class="vil-name">The farmer</div><span class="tag tag-green">Earth fragment</span><div class="vil-body">Soil, seasons, growth. Unlocks terrain manipulation, crop blessing, root-binding spells. Aarav develops these fastest.</div></div>
+    <div class="vil-card"><div class="vil-name">The hunter</div><span class="tag tag-amber">Beast fragment</span><div class="vil-body">Tracking and predators. Unlocks hunt-assist and animal-communication spells. Sita develops these at half cost.</div></div>
+    <div class="vil-card"><div class="vil-name">The healer</div><span class="tag tag-blue">Healing fragment</span><div class="vil-body">Herbal and spiritual remedies. Unlocks restoration and corruption-cleansing. Prem's starting fragment already points here.</div></div>
+    <div class="vil-card"><div class="vil-name">The pujari</div><span class="tag tag-red">Ritual fragment</span><div class="vil-body">Spiritual tradition. Amplifies worship conversion. Unlocks ward-setting and spirit-purification spells.</div></div>
+    <div class="vil-card"><div class="vil-name">The trader</div><span class="tag tag-blue">Wind fragment</span><div class="vil-body">Regional knowledge and movement. Unlocks scouting and carrying-capacity spells. Dawa develops these fastest.</div></div>
+    <div class="vil-card"><div class="vil-name">The elder</div><span class="tag tag-blue">Memory fragment</span><div class="vil-body">Oral history. Unlocks lore about the Khaali's past. Key to understanding the antagonist regardless of character chosen.</div></div>
+  </div>
+  <h3>Worship — how it looks</h3>
+  <div class="card">
+    <div class="worship-row"><div class="worship-icon" style="background:var(--amber-bg)">🔥</div><div><div class="worship-title">The central fire</div><div class="worship-body">Low faith = pale flame. High faith = a roaring golden blaze. Aarav's faith builds fastest here early; Kamala's slowest.</div></div></div>
+    <div class="worship-row"><div class="worship-icon" style="background:var(--blue-bg)">🏳</div><div><div class="worship-title">Prayer flags — lungta</div><div class="worship-body">Colorful cloth flags strung between huts. None in stage 1. By stage 4 they cover the plateau. In spirit-sight they flutter as trails of warm light.</div></div></div>
+    <div class="worship-row"><div class="worship-icon" style="background:var(--amber-bg)">🕯</div><div><div class="worship-title">Oil lamps at the plateau edge</div><div class="worship-body">Left by villagers each evening. Maya's lamp is always placed first. On a Prem run, there are noticeably more lamps than on a Kamala run by stage 2.</div></div></div>
+    <div class="worship-row"><div class="worship-icon" style="background:#e8f0ea">🗿</div><div><div class="worship-title">The shrine — it builds itself</div><div class="worship-body">Nobody asked. They just built it. By stage 4 it has garlands, incense, and a carved face that differs between runs — an unintentional portrait of how each shaman moves and holds themselves in the dark.</div></div></div>
+    <div class="worship-row"><div class="worship-icon" style="background:var(--surface)">👁</div><div><div class="worship-title">Spirit-sight auras</div><div class="worship-body">Each villager glows: warm amber = high faith. Cool blue = recently spotted the shaman, faith paused. Dark gray = the skeptic. This is the faith UI — never numbers, always light.</div></div></div>
+  </div>
+  <h3>The seen mechanic</h3>
+  <div class="card">
+    <div class="seen-row"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">👁</div><div><div class="seen-title">One villager sees the shaman</div><div class="seen-body">That villager's aura goes cold. Faith pauses. Duration is standard — halved for Prem (Gentle Presence). They become a questioner. Faith returns with time.</div></div></div>
+    <div class="seen-row"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">👥</div><div><div class="seen-title">Three or more see the shaman at once</div><div class="seen-body">Village-wide disruption. Multiple auras go cold. Some villagers want to leave. Hardest to avoid on a Kamala run — she is simply less suited to invisibility.</div></div></div>
+    <div class="seen-row"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">⭐</div><div><div class="seen-title">Maya sees the shaman — special event</div><div class="seen-body">Scripted story moment. Her aura changes permanently. She becomes a half-knower — her worship transforms rather than pauses, and she starts leaving messages at the shrine. This moment's dialogue is slightly different for each character.</div></div></div>
+    <div class="seen-row"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">⚠</div><div><div class="seen-title">The skeptic sees the shaman</div><div class="seen-body">Obsession, not fear. The investigation side-quest begins. Outcome depends on choices made throughout Act 2 — ally or threat. On a Kamala run this triggers earlier and more dramatically than any other character.</div></div></div>
+  </div>
+</section>
+
+<!-- 09 Regions -->
+<section class="section" id="regions">
+  <div class="section-eyebrow">Section 09</div>
+  <div class="section-title">World regions</div>
+  <p>Four zones. Each with a distinct atmosphere, mechanic emphasis, and story function. They unlock in order across the three acts.</p>
+  <div class="card">
+    <div class="region"><div class="region-dot" style="background:#3B8BD4"></div><div><div class="region-name">Sindhupur — the lost home</div><div class="region-body">The opening. Warm, lived-in, specific. Seen only in the prologue. Each character's version of this zone is slightly different — Aarav's is a mountain village, Sita's is a jungle settlement, Kamala's is a fortified hillside compound. The mechanic is the same. The emotion is entirely different.</div></div></div>
+    <div class="region"><div class="region-dot" style="background:#1D9E75"></div><div><div class="region-name">The deep forest — Banjhakri's domain</div><div class="region-body">Strange rules, ancient tests. Time feels off. The Banjhakri's training happens here — this is where the forge is first introduced and each character's affinity becomes apparent. Dawa asks questions. Kamala argues. Sita disappears and reappears behind the Banjhakri without triggering detection.</div></div></div>
+    <div class="region"><div class="region-dot" style="background:#BA7517"></div><div><div class="region-name">The ruined temple — Pashupati's grave</div><div class="region-body">Something was sealed inside long ago. The seal is weakening. Naga the serpent-guardian becomes the shaman's first true spirit ally. Puzzle-forward zone — reading ancient spirit-language, navigating collapsed architecture. Prem's Ritual affinity makes certain passages here significantly easier.</div></div></div>
+    <div class="region"><div class="region-dot" style="background:#A32D2D"></div><div><div class="region-name">The threshold — the between-world</div><div class="region-body">The final act's arena. Familiar geometry made wrong. The village is visible through the world like looking through smoked glass. The Khaali is enormous here — made of every spirit it ever consumed. All five characters face it differently. Kamala's run ends in the most direct confrontation. Dawa's ends with the most information extracted. Prem's ends with the most nuanced choice.</div></div></div>
+  </div>
+</section>
+
+<!-- 10 Story -->
+<section class="section" id="story">
+  <div class="section-eyebrow">Section 10</div>
+  <div class="section-title">Story arc</div>
+  <p class="lead">A complete story in three acts. The major beats are the same for all five characters. The texture, the dialogue, and certain choices are specific to each.</p>
+  <div class="act-block">
+    <div class="act-header act-header-blue"><span class="act-label act-label-blue">Act 1 · Ch 1–2</span><div class="act-title">Everything lost, somewhere new</div><div class="act-sub">~45 min</div></div>
+    <div class="act-body">
+      <div class="beat"><div class="beat-dot" style="background:#3B8BD4"></div><div><div class="beat-title">The lost home</div><div class="beat-body">The game opens in the character's home. Each version is culturally specific — different buildings, different food, different light. What stays the same: the warmth, and the loss of it.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#3B8BD4"></div><div><div class="beat-title">The Banjhakri comes at night</div><div class="beat-body">Terrifying, fast, and without explanation. Each character reacts differently — Aarav freezes, Sita runs, Dawa tries to speak, Prem reaches for something to heal with, Kamala fights back. None of it works. All of them are taken.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#3B8BD4"></div><div><div class="beat-title">Training in the spirit forest</div><div class="beat-body">The forge is introduced. Each character's affinity becomes apparent through their first spirit encounter. The Banjhakri reveals nothing useful — only that there may be no home to return to.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#3B8BD4"></div><div><div class="beat-title">Released onto the empty plateau</div><div class="beat-body">One instruction: protect what gathers here. Maya arrives within minutes. She is always the first. Her first line of dialogue is slightly different with each character — she reads people quickly and responds to what she sees.</div></div></div>
+    </div>
+  </div>
+  <div class="act-block">
+    <div class="act-header act-header-amber"><span class="act-label act-label-amber">Act 2 · Ch 3–5</span><div class="act-title">Build in secret, learn the truth</div><div class="act-sub">~2.5 hrs</div></div>
+    <div class="act-body">
+      <div class="beat"><div class="beat-dot" style="background:#BA7517"></div><div><div class="beat-title">The plateau slowly fills</div><div class="beat-body">Survivors arrive. The village grows. Worship opens fully. Each character grows capacity at different rates — Prem fastest, Kamala slowest.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#BA7517"></div><div><div class="beat-title">The corruption has a name — the Khaali</div><div class="beat-body">Spirits tell the same story: a hollow being consuming the spirit world. Villages collapse. The Khaali is why everyone fled to the plateau.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#BA7517"></div><div><div class="beat-title">The ruined temple — Naga</div><div class="beat-body">An ancient serpent-guardian still watches over a crumbling temple. Something was sealed inside. Naga becomes the shaman's first true ally — and the one who tells them what the Banjhakri wouldn't.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#BA7517"></div><div><div class="beat-title">Maya almost sees the shaman</div><div class="beat-body">First moment the seen mechanic becomes emotionally loaded. The player faces a choice. Maya's reaction differs slightly by character — she is more shaken by Kamala, more at peace with Prem.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#BA7517"></div><div><div class="beat-title">The Banjhakri's secret</div><div class="beat-body">Naga reveals the truth: the Khaali was a shaman trained by the Banjhakri centuries ago. It chose power over balance and hollowed out. Aarav was not the first choice. None of them were. Others came before and did not return.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#BA7517"></div><div><div class="beat-title">The forest begins to die</div><div class="beat-body">Corruption spreads. Resources dry up. The shaman must use spells across all fronts. The builder and the fighter are now the same person under pressure.</div></div></div>
+    </div>
+  </div>
+  <div class="act-block">
+    <div class="act-header act-header-red"><span class="act-label act-label-red">Act 3 · Ch 6–8</span><div class="act-title">Cross into the between-world</div><div class="act-sub">~1.5 hrs</div></div>
+    <div class="act-body">
+      <div class="beat"><div class="beat-dot" style="background:#A32D2D"></div><div><div class="beat-title">The Khaali attacks directly</div><div class="beat-body">Corrupted spirits descend on the plateau.<div class="choice-box"><div class="choice-label">Player choice</div>Reveal yourself — the village survives better but the relationship changes forever. Stay hidden — harder fight, some villagers hurt, but the anonymity holds.</div></div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#A32D2D"></div><div><div class="beat-title">The Banjhakri returns — the full truth</div><div class="beat-body">Weakened, it tells everything. To stop the Khaali the shaman must enter the between-world alone. The Banjhakri cannot go. It is too old and too known.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#A32D2D"></div><div><div class="beat-title">The between-world</div><div class="beat-body">Familiar geometry made wrong. The village is visible through the world like looking through smoked glass. Everything built, everyone protected — visible, unreachable, worth fighting for.</div></div></div>
+      <div class="beat"><div class="beat-dot" style="background:#A32D2D"></div><div><div class="beat-title">The Khaali is not just a monster</div><div class="beat-body">Inside the confrontation, the shaman glimpses who the Khaali once was. A name. A memory. A person who wanted too much too fast. Dawa recognizes the intellectual hunger. Kamala recognizes the impatience.<div class="choice-box"><div class="choice-label">Final choice — shapes game 2 lore</div>Destroy it completely. Seal it again. Attempt to free the soul inside — risky, uncertain, costs everything.</div></div></div></div>
+      <div class="beat" style="border-bottom:none"><div class="beat-dot" style="background:#A32D2D"></div><div><div class="beat-title">Ending — the plateau at dawn</div><div class="beat-body">The shaman returns. The village is alive. Maya leaves an offering at the plateau edge at dawn — not to a god. To whoever is watching. The Banjhakri is gone. The shaman is alone, and stronger than they ever imagined, and has no idea what comes next.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 NPC Characters -->
+<section class="section" id="npcs">
+  <div class="section-eyebrow">Section 11</div>
+  <div class="section-title">NPC characters</div>
+  <p>These characters appear in every run regardless of which shaman the player chooses. Their dialogue and reactions are slightly tuned per character — but their function, personality, and arc remain constant.</p>
+  <div class="grid2">
+    <div class="char-card"><div class="char-name">The Banjhakri</div><div class="char-role">Mentor — ambiguous</div><div class="char-body">Ancient, wild, not fully good or evil. Carries guilt it cannot name. Chose all five for reasons it reveals only at the end. Disappears before the final act, leaving the shaman entirely alone.</div></div>
+    <div class="char-card"><div class="char-name">Maya</div><div class="char-role">First villager — emotional anchor</div><div class="char-body">Resourceful, observant, quietly spiritual. The first survivor. She builds a life on the plateau without knowing who protects her. Her arc — from refugee to half-knower — is the emotional spine of every run.</div></div>
+    <div class="char-card"><div class="char-name">The Khaali</div><div class="char-role">Antagonist — tragic</div><div class="char-body">Was a shaman once. Chose power over balance. Became hollow. Not evil for its own sake — just endlessly hungry and trying to fill a void it created itself. Every shaman is looking at what they could become.</div></div>
+    <div class="char-card"><div class="char-name">Naga</div><div class="char-role">Spirit ally — mentor</div><div class="char-body">Ancient serpent-guardian of the ruined temple. Knows the history the Banjhakri deliberately withheld. The shaman's closest companion in the spirit world. Old, patient, fading.</div></div>
+    <div class="char-card"><div class="char-name">The pujari</div><div class="char-role">Villager — faith amplifier</div><div class="char-body">Deeply spiritual. Speaks of the guardian constantly. The first person to build the shrine. His faith is the most structured of any villager — and therefore the most powerful worship source from stage 2 onward.</div></div>
+    <div class="char-card"><div class="char-name">The skeptic</div><div class="char-role">Villager — slow-burn tension</div><div class="char-body">Doesn't believe. Looks for rational explanations. Starts investigating after a sighting. A quiet side-thread through Act 2. On a Kamala run, they become a problem faster. On a Sita run, they almost never get a sighting to trigger from.</div></div>
+  </div>
+</section>
+
+<!-- 12 Seeds -->
+<section class="section" id="seeds">
+  <div class="section-eyebrow">Section 12</div>
+  <div class="section-title">Seeds for game 2</div>
+  <p>Game 1 is complete on its own. Four questions are left open — not unresolved, just unanswered. Players who finish will feel the pull.</p>
+  <div class="card">
+    <div class="seed"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">🔓</div><div><div class="seed-title">The temple seal is broken</div><div class="seed-body">Naga never told the shaman everything about Pashupati's grave. Something is still inside. Game 2 opens with the temple cracking from within.</div></div></div>
+    <div class="seed"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">👥</div><div><div class="seed-title">The other four shamans</div><div class="seed-body">Whichever character the player chose, the other four were placed elsewhere in the world with the same instruction. Game 2 brings them together — either as allies or as complications, depending on what each chose at their own final moment.</div></div></div>
+    <div class="seed"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">👁</div><div><div class="seed-title">Maya knows something</div><div class="seed-body">She leaves offerings. She doesn't pray to a god — she prays to a person. In game 2, this knowledge becomes dangerous for her and for the shaman.</div></div></div>
+    <div class="seed"><div style="font-size:16px;color:var(--text3);flex-shrink:0;margin-top:1px">❓</div><div><div class="seed-title">What is the Banjhakri</div><div class="seed-body">Older than any known mythology. Game 2 begins to answer this — and what the answer reveals changes everything about why any of the five were chosen.</div></div></div>
+  </div>
+</section>
+
+<!-- 13 Opening Scene -->
+<section class="section" id="opening">
+  <div class="section-eyebrow">Section 13</div>
+  <div class="section-title">Opening scene — full text (Aarav's version)</div>
+  <p>The canonical opening. Each character's version shares structure and emotional beats but is rewritten for their specific home. Cultural authenticity lives in the atmosphere — not in vocabulary that requires a glossary.</p>
+  <div class="scene-wrapper">
+    <div class="scene-header">Banjhakri — opening scene · Aarav's version</div>
+    <div class="scene-title">Sindhupur. The last evening.</div>
+    <div class="scene-body">
+      <p>The smell of the village reached you before the village did.</p>
+      <p>Smoke first — pine wood and dried dung, familiar as breathing. Then lentil stew simmering somewhere close, heavy with turmeric and the sharp sweetness of oil hit against a hot pan. Then marigolds, strings of them, hanging from every doorframe because yesterday had been a prayer day and nobody had taken them down yet. Orange petals going brown at the edges. Still holding their smell.</p>
+      <p>Aarav had walked this path from the lower field back to the village a thousand times. He knew where the ground dipped near the old tree, where the stone wall had a gap his cousin had knocked through three summers ago and never told anyone about, where the neighbor's dogs would bark twice and then go quiet when they recognized his footstep. He knew all of it the way he knew the lines on his own hands — without thinking, without seeing. Just known.</p>
+      <p>He was fifteen and had never once been remarkable.</p>
+      <p>This was not a complaint. It was simply true. His older brother Rajan could fix any tool that broke, and people came from two valleys over to say so. His mother made the best fried bread rings at the winter festival, and the priest had said so publicly for six years running. Even his little sister Priya, who was eight and mostly interested in mud and disagreements, had a gift for remembering songs — whole songs, first hearing, like water filling a vessel.</p>
+      <p>Aarav helped. He carried things. He remembered to fill the water before anyone asked. He was the one who sat with the old man at the end of the lane when his joints hurt too much to walk to the fire himself, and they would share a silence that neither of them felt the need to break. He was not special. He was useful. There is a kind of love in that, he thought, though he would never have said so out loud.</p>
+      <p>The sun had gone behind the western ridge. The sky above Sindhupur was doing what it always did this time of year — turning the color of ember, then copper, then a bruised purple that lasted exactly as long as a held breath before the dark came. The first stars were already out over the mountain's shoulder. Aarav stopped at the old resting stone under the platform tree and set down his basket and looked at them for a moment.</p>
+      <p>The mountain was always there. He had spent his whole life under it. It never changed expression — it was simply enormous and permanent and indifferent in the way that very old things are indifferent. But he had always found it comforting rather than cold. Something that large and that unchanging made the village feel cradled rather than small.</p>
+      <p>He picked up his basket and walked home.</p>
+    </div>
+    <div class="scene-divider">— — —</div>
+    <div class="scene-body">
+      <p>The evening passed the way evenings did.</p>
+      <p>Rice and stew eaten together on the floor, Priya complaining that her portion had less butter than Rajan's, their mother ignoring her with the fluency of long practice. Their father came in late from the upper field smelling of earth and effort, said almost nothing, ate everything on his plate, and fell half-asleep against the wall with his head tipping forward in that way that always made Priya laugh — the specific laugh she only produced when she was trying very hard not to. Aarav washed the plates. Rajan sharpened something in the corner. The oil lamp made everyone's face warm and unserious.</p>
+      <p>This was the ordinary. He did not know to memorize it.</p>
+      <p>Later, when Priya had been put to bed and Rajan had gone out to talk to the girl from the next house — the one he had been finding increasingly interesting excuses to visit — Aarav sat on the threshold of the front door with a cup of hot tea warming his hands and looked at the village in the dark.</p>
+      <p>The fires were low. The prayer flags between the houses moved without sound in a wind too gentle to feel. A child was crying somewhere near the far end of the lane and then wasn't. Two men were talking across the way, their voices a low murmur that reached him as tone without words. The dogs were quiet.</p>
+      <p>He thought about nothing in particular. He was good at this.</p>
+      <p>He did not notice when the dogs stopped being quiet in the way dogs are quiet when they are resting, and became quiet in the way dogs are quiet when they are afraid.</p>
+    </div>
+    <div class="scene-divider">— — —</div>
+    <div class="scene-body">
+      <p>The forest edge was thirty meters from the last house.</p>
+      <p>It was a wall of darkness even on clear nights — the trees grew old and dense here, rhododendron and oak tangled together, the undergrowth thick enough that the moonlight never reached the ground. In his whole life, Aarav had never once seen anything come out of that tree line after dark that surprised him. Deer sometimes. Once, when he was nine, a small black bear that Rajan had thrown a pot at until it left.</p>
+      <p>The first sign was the birds.</p>
+      <p>Not that they made sound — that they stopped. The whole forest had been making its night-noise, the insects and the small creatures doing their small work, and then it simply ceased, all at once, like a hand laid flat over a drum. The silence was so complete that Aarav heard his own heartbeat before he understood why he could hear it.</p>
+      <p>He stood up.</p>
+      <p>The second sign was the smell. Something wrong underneath the pine and the cold mountain air — something wet and very old, the smell of soil turned up from deep below where the light never goes, the smell of a room that hasn't been opened in a century.</p>
+      <p>The third sign was movement at the tree line.</p>
+      <p>He could not have said what he saw. He was not sure his eyes were working the way eyes were supposed to work. The darkness seemed to be gathering itself, pulling inward, and then something at the edge of the darkness was standing where nothing had been standing before. It was tall. It was wrong in a way that his mind kept sliding away from, the way the eye slides away from something that shouldn't be where it is. He thought he saw hair, matted and enormous, hanging past what would have been shoulders on a person. He thought he saw feet — and then he stopped thinking about the feet because his body had begun to be very afraid.</p>
+      <p>The dogs were making a sound now. Not barking. The other sound dogs make.</p>
+      <p>"Hello?" he said. Barely a whisper, the way you would speak to something you were not certain could hear you. Or something you were not certain you wanted to hear you.</p>
+      <p>The thing at the tree line tilted its head.</p>
+      <p>Later — much later, in a forest that was not this forest, sitting across from something he had learned to stop being afraid of even though he would never stop finding it strange — he would try to explain to himself what happened next. He would not be able to. There was a moment in which he was standing at the threshold of his home with his cup of tea still in his hand. Then there was another moment, and in that moment he was not.</p>
+      <p>The cup hit the stone step. The tea spread in the dark. The prayer flags moved in a wind that came from nowhere.</p>
+      <p>And Sindhupur, which had held Aarav's entire world for fifteen years, went on breathing without him — the low fires, the quiet lane, the sleeping child, his mother's voice beginning to call his name from inside — not knowing yet that the space where he had been was now simply empty, the way a pocket feels empty when you reach for something you've carried so long you forgot it was ever there.</p>
+    </div>
+    <div class="scene-direction">The screen holds on the empty threshold.<br>The tea, still spreading.<br>Then: darkness. Then: forest.<br><br>— End of Aarav's opening scene —<br>Four more openings remain to be written: Sita, Dawa, Prem, Kamala.</div>
+  </div>
+</section>
+
+<!-- 14 Roadmap -->
+<section class="section" id="roadmap">
+  <div class="section-eyebrow">Section 14</div>
+  <div class="section-title">Monetization &amp; roadmap</div>
+  <p class="lead">One base game. No pay-to-win. No subscriptions. Everything that follows launch is either paid content worth its price or a free update that brings players back.</p>
+
+  <h3>Base game</h3>
+  <div class="callout callout-green">
+    <div class="callout-label">Suggested retail price</div>
+    <p>$12.99 USD — premium indie pricing. All five characters included. Full story. No content gated behind a paywall. Buy once, play forever. This is the only promise that matters.</p>
+  </div>
+
+  <h3>Post-launch plan</h3>
+  <div class="card">
+    <div class="roadmap-item">
+      <span class="roadmap-badge" style="background:var(--amber-bg);color:var(--amber)">Day 1</span>
+      <div>
+        <div class="roadmap-title">Supporter Pack</div>
+        <div class="roadmap-price">$2.99 &nbsp;·&nbsp; Zero gameplay impact</div>
+        <div class="roadmap-body">Original soundtrack, digital artbook, developer notes and behind-the-scenes sketches, two cosmetic shrine decoration variants. For players who want to support the studio. Nothing in this pack makes the game easier or different — it is purely for fans.</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <span class="roadmap-badge" style="background:var(--blue-bg);color:var(--blue)">~3 months</span>
+      <div>
+        <div class="roadmap-title">Story DLC — "The Five Shamans"</div>
+        <div class="roadmap-price">$4.99 &nbsp;·&nbsp; New story content</div>
+        <div class="roadmap-body">Five short prequel chapters — one per character — showing their life before the Banjhakri took them. One to two hours of new content total. Makes replaying the main game richer because you now know who each person was before they were changed. Deepens attachment before a second run.</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <span class="roadmap-badge" style="background:var(--red-bg);color:var(--red)">~8 months</span>
+      <div>
+        <div class="roadmap-title">Expansion — "What Was Sealed"</div>
+        <div class="roadmap-price">$6.99 &nbsp;·&nbsp; New zone + story</div>
+        <div class="roadmap-body">Expands the ruined temple zone with a new sub-area. Two to three hours of new content. Explores what Pashupati's grave actually contains and why the seal was placed in the first place. Directly bridges game 1 to game 2's premise — the definitive setup for returning players.</div>
+      </div>
+    </div>
+    <div class="roadmap-item" style="border-bottom:none">
+      <span class="roadmap-badge" style="background:#e8f0ea;color:var(--green2)">~12–18 months</span>
+      <div>
+        <div class="roadmap-title">Co-op Update — free</div>
+        <div class="roadmap-price">Free for all owners &nbsp;·&nbsp; 2–3 player online co-op via Steam</div>
+        <div class="roadmap-body">Two to three players, each choosing a different shaman. No duplicate characters in a session. Village and faith pool are shared. Detection is shared — any player seen counts for all. Built on the existing EventBus architecture which already supports this cleanly. Steam Datagram Relay handles networking at no cost. Ships as a free update — this is a second press moment, a reason for existing players to return, and a reason for new players to buy. Two announcements instead of one.</div>
       </div>
     </div>
   </div>
 
-
-  <!-- 1. Game Identity -->
-  <section class="section" id="identity">
-    <div class="section-eyebrow">Section 01</div>
-    <div class="section-title">Game identity</div>
-
-    <p class="lead">Banjhakri is a top-down story-driven adventure rooted in Nepali shamanic folklore — built to find a global audience through authenticity, not imitation.</p>
-
-    <h3>Short description</h3>
-    <p>A sacred pilgrimage through a dying world where the gods have gone silent.</p>
-
-    <h3>Long description</h3>
-    <p>In the age before memory, the gods spoke through mountains, rivers, and living stone. Now they are silent. You are Aarav — a boy stolen from his village in the night by the Banjhakri, a wild ancient spirit of the deep forest. You wake to claws and darkness and a voice that gives you no choice. Trained against your will in powers you don't understand, you are released onto an empty plateau with a single instruction: <em>protect what gathers here.</em></p>
-    <p>As survivors trickle in and a village slowly grows around you, Aarav acts as their hidden guardian — hunting their food, blessing their fields, warding off corrupted spirits — without ever letting them see his face. Their worship fuels his power. Their knowledge feeds his spells. And somewhere in the spirit world, something ancient and hollow is consuming everything it touches.</p>
-
-    <div class="callout">
-      <div class="callout-label">Why this game matters</div>
-      <p>Games rooted in Nepali and Himalayan folklore are nearly nonexistent on Steam. Banjhakri's cultural authenticity is not a feature — it is the game's identity. No Western studio can replicate this. It is Modulifyr Speedline's permanent differentiator.</p>
-    </div>
-  </section>
-
-
-  <!-- 2. Scope -->
-  <section class="section" id="scope">
-    <div class="section-eyebrow">Section 02</div>
-    <div class="section-title">Scope &amp; platform</div>
-
-    <p class="lead">Game 1 is designed to be completable by a 3-person team in roughly 12 months, with no crunch. Tight scope is a feature, not a compromise.</p>
-
-    <div class="grid3">
-      <div class="card">
-        <div class="card-title">4 – 6 hours</div>
-        <p>Target playtime. A complete, satisfying experience. Short enough to finish; meaningful enough to remember.</p>
-      </div>
-      <div class="card">
-        <div class="card-title">4 world zones</div>
-        <p>The village plateau, the deep forest, the ruined temple, and the between-world. Each distinct in atmosphere and mechanic.</p>
-      </div>
-      <div class="card">
-        <div class="card-title">1 save slot</div>
-        <p>Simple, robust, offline. No always-online requirement. The game runs forever after purchase regardless of studio status.</p>
-      </div>
-    </div>
-
-    <h3>Platform notes</h3>
-    <p>Banjhakri ships on Steam. It uses Steamworks for launch and authentication but stores all game data locally. Players who launch once online can play forever in offline mode. The game is designed to run and be completable even if the studio ceases operations — a commitment to players built into the architecture.</p>
-    <p>Target hardware: mid-to-low spec PCs. 2D art style keeps the engine light. Optimization is a first-class concern from day one, not a final-pass task.</p>
-
-    <h3>Franchise vision</h3>
-    <p>Game 1 is the first chapter of a long-term franchise. The lore, characters, and world established here carry forward across every subsequent game. The franchise arc moves from 2D top-down toward richer formats as the studio grows — but each game is a complete experience in its own right.</p>
-    <div class="callout callout-green">
-      <div class="callout-label">The long road</div>
-      <p>Game 1 → 2D, 4–6 hrs, one region &nbsp;|&nbsp; Game 2 → 2D, larger world &nbsp;|&nbsp; Game 3 → 2.5D / isometric &nbsp;|&nbsp; Game 4+ → transition to 3D. This is how Nintendo built Zelda. Story and lore carry people forward — not graphics.</p>
-    </div>
-  </section>
-
-
-  <!-- 3. Pillars -->
-  <section class="section" id="pillars">
-    <div class="section-eyebrow">Section 03</div>
-    <div class="section-title">Core pillars</div>
-
-    <p>Every design decision in Banjhakri passes through four filters. If a feature doesn't serve at least one of these pillars, it doesn't ship.</p>
-
-    <div class="grid2">
-      <div class="card">
-        <div class="tag tag-green">Pillar 01</div>
-        <div class="card-title">Story first</div>
-        <p>Every mechanic serves the narrative. Combat, exploration, the village system, spell crafting — all of it is in service of who Aarav is becoming and what he chooses to be.</p>
-      </div>
-      <div class="card">
-        <div class="tag tag-green">Pillar 02</div>
-        <div class="card-title">Living lore</div>
-        <p>Game 1 plants the seeds of a franchise. Characters, factions, myths, and histories are established here to carry forward. Every piece of lore is a promise to players who come back.</p>
-      </div>
-      <div class="card">
-        <div class="tag tag-green">Pillar 03</div>
-        <div class="card-title">Nepali soul</div>
-        <p>Authentic Himalayan folklore, spirituality, and cultural texture — expressed accessibly for a global audience. The culture lives in the feel, not in a glossary.</p>
-      </div>
-      <div class="card">
-        <div class="tag tag-green">Pillar 04</div>
-        <div class="card-title">Ruthless optimization</div>
-        <p>2D art, low hardware requirements, clean Unity 2D pipeline. The game runs beautifully on older machines. Performance is a design value, not an afterthought.</p>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 4. Core Loop -->
-  <section class="section" id="loop">
-    <div class="section-eyebrow">Section 04</div>
-    <div class="section-title">Core gameplay loop</div>
-
-    <p class="lead">The loop is circular and self-reinforcing. Every action feeds back into the whole. There is no dead time.</p>
-
-    <div class="card" style="margin-bottom: 1.5rem;">
-
-      <div class="loop-step">
-        <div class="loop-num">1</div>
-        <div>
-          <div class="loop-title">Explore the world</div>
-          <div class="loop-body">Aarav moves through regions. The world has two layers — the living world visible to everyone, and the spirit world visible only to him in spirit-sight mode. Both are always present. Both always matter.</div>
-        </div>
-      </div>
-
-      <div class="loop-step">
-        <div class="loop-num">2</div>
-        <div>
-          <div class="loop-title">Encounter spirits</div>
-          <div class="loop-body">Spirits exist everywhere, in different states. Encounters always branch:</div>
-          <div class="branch-grid">
-            <div class="branch-card">
-              <strong>Evil / corrupted spirit</strong>
-              Combat. Use developed spells. Defeat it to absorb its power.<br>
-              <span class="tag tag-amber" style="margin-top:6px">+Spirit power</span>
-            </div>
-            <div class="branch-card">
-              <strong>Spirit quest</strong>
-              A lost spirit needs help. No combat — understanding and empathy. Resolve it to earn both power and faith.<br>
-              <span class="tag tag-amber" style="margin-top:6px">+Spirit power</span>
-              <span class="tag tag-green" style="margin-top:6px">+Faith</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="loop-step">
-        <div class="loop-num">3</div>
-        <div>
-          <div class="loop-title">Help the village — anonymously</div>
-          <div class="loop-body">Aarav protects and sustains the village in secret. Hunt food, bless crops, purify water, set spirit wards. The village never sees him. They feel the results and call it grace. The more they believe, the more power Aarav carries.</div>
-        </div>
-      </div>
-
-      <div class="loop-step">
-        <div class="loop-num">4</div>
-        <div>
-          <div class="loop-title">Develop spells — the forge</div>
-          <div class="loop-body">Spend spirit power to experiment with knowledge gathered from spirit encounters. Not a shop — a workbench. Combinations can succeed fully, partially, or fail. Failed experiments still teach something. No spell is handed to the player; every spell is discovered.</div>
-        </div>
-      </div>
-
-      <div class="loop-step" style="border-bottom: none;">
-        <div class="loop-num">5</div>
-        <div>
-          <div class="loop-title">Grow stronger — explore deeper</div>
-          <div class="loop-body">Better spells unlock harder spirit encounters. More faith raises the capacity ceiling. The world changes as Aarav grows. What was inaccessible in Act 1 becomes navigable in Act 2. The loop returns — but the player is different.</div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- 5. Resources -->
-  <section class="section" id="resources">
-    <div class="section-eyebrow">Section 05</div>
-    <div class="section-title">Resource systems</div>
-
-    <p>Banjhakri has two resources. They behave completely differently and require different thinking. Players will understand both within the first thirty minutes without any formal tutorial.</p>
-
-    <div class="resource-block resource-amber">
-      <div class="resource-header resource-header-amber">
-        <div class="resource-name" style="color: var(--amber);">Spirit power</div>
-        <span class="tag tag-amber" style="margin-left: auto;">Spendable — flows in and out</span>
-      </div>
-      <div class="resource-body">
-        <p>The active currency. Earned by defeating corrupted spirits and completing spirit quests. Spent in the spell forge and on resource-gathering actions. Goes up and down constantly — it is fuel.</p>
-        <p style="margin:0"><strong>Sources:</strong> Combat victories, spirit quest resolutions.<br>
-        <strong>Spent on:</strong> Spell experiments, hunting, farming blessings, water purification, ward maintenance.</p>
-      </div>
-    </div>
-
-    <div class="resource-block resource-green" style="margin-top: 1rem;">
-      <div class="resource-header resource-header-green">
-        <div class="resource-name" style="color: var(--green2);">Faith / worship</div>
-        <span class="tag tag-green" style="margin-left: auto;">Permanent — only grows</span>
-      </div>
-      <div class="resource-body">
-        <p>The capacity ceiling. Earned slowly through anonymous village help and spirit quest completions. Determines how much spirit power Aarav can hold and how long he survives in the spirit realm. Faith never decreases permanently — but individual villager contributions can pause when they see Aarav.</p>
-        <p style="margin:0"><strong>Sources:</strong> Helping villagers, resolving spirit quests, village population growth.<br>
-        <strong>Effect:</strong> Raises maximum spirit power. Extends survival time in the spirit realm. Required to unlock late-game zones.</p>
-      </div>
-    </div>
-
-    <div class="callout" style="margin-top: 1.5rem;">
-      <div class="callout-label">Design note</div>
-      <p>Two resources means two different emotional registers. Spirit power creates urgency and decision-making moment to moment. Faith is the long game — it rewards patience and care. Together they prevent the mid-game from going flat.</p>
-    </div>
-  </section>
-
-
-  <!-- 6. Spell Forge -->
-  <section class="section" id="forge">
-    <div class="section-eyebrow">Section 06</div>
-    <div class="section-title">The spell forge</div>
-
-    <p class="lead">Spells are not purchased. They are discovered. The forge is the system through which Aarav transforms spirit knowledge into usable power.</p>
-
-    <h3>How it works</h3>
-
-    <div class="card" style="margin-bottom: 1rem;">
-      <div class="loop-step" style="border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 0;">
-        <div class="loop-num" style="background: var(--amber);">1</div>
-        <div>
-          <div class="loop-title">Observe a spirit</div>
-          <div class="loop-body">Every spirit Aarav interacts with — friendly or hostile — teaches him a fragment of knowledge. Fire spirit, root spirit, memory spirit, wind spirit. These fragments are the raw ingredients of the forge.</div>
-        </div>
-      </div>
-      <div class="loop-step" style="border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 0;">
-        <div class="loop-num" style="background: var(--amber);">2</div>
-        <div>
-          <div class="loop-title">Combine fragments at the forge</div>
-          <div class="loop-body">Spend spirit power to attempt a combination. Fire + binding = a containment spell? Memory + wind = a confusion effect? The outcome is not guaranteed. Partial results are usable but weaker. Failures still grant understanding — the player always learns something.</div>
-        </div>
-      </div>
-      <div class="loop-step" style="border: none; padding-bottom: 0; margin-bottom: 0;">
-        <div class="loop-num" style="background: var(--amber);">3</div>
-        <div>
-          <div class="loop-title">Refine through use</div>
-          <div class="loop-body">Spells improve when used in the right context. A containment spell used on the correct type of spirit becomes more efficient over time. Spells feel alive, not static. Mastery is earned through play, not grinding.</div>
-        </div>
-      </div>
-    </div>
-
-    <h3>Spell uses beyond combat</h3>
-    <p>Spells are not combat tools alone. Aarav uses his power across all areas of play:</p>
-    <div class="grid2">
-      <div class="card"><div class="card-title">Hunting</div><p>Beast-tracking spells locate prey. Aarav hunts at night, leaves food at the village stores before dawn.</p></div>
-      <div class="card"><div class="card-title">Farming</div><p>Earth-blessing spells accelerate crop growth and protect against blight. Farmers call it good luck.</p></div>
-      <div class="card"><div class="card-title">Water</div><p>Purification spells keep the nearby stream clean. Corruption spreads — neglect this and the village falls ill.</p></div>
-      <div class="card"><div class="card-title">Warding</div><p>Spirit-ward spells protect the plateau perimeter. They decay and must be refreshed — ongoing pressure on spirit power.</p></div>
-    </div>
-  </section>
-
-
-  <!-- 7. Village -->
-  <section class="section" id="village">
-    <div class="section-eyebrow">Section 07</div>
-    <div class="section-title">Village plateau system</div>
-
-    <p class="lead">The plateau begins empty. Over the course of the game it becomes a thriving community — the visible proof of everything Aarav has done in secret, and the source of his power to do more.</p>
-
-    <h3>The four stages</h3>
-
-    <div class="stage-tabs">
-      <button class="stage-tab active" onclick="showStage(0)">Stage 1</button>
-      <button class="stage-tab" onclick="showStage(1)">Stage 2</button>
-      <button class="stage-tab" onclick="showStage(2)">Stage 3</button>
-      <button class="stage-tab" onclick="showStage(3)">Stage 4</button>
-    </div>
-
-    <div class="stage-panel active" id="stage-0">
-      <div class="stage-panel-title">The arrival</div>
-      <div class="stage-pop">1–3 people &nbsp;·&nbsp; Base capacity</div>
-      <div class="stage-cols">
-        <div>
-          <div class="stage-col-label">What gets built</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#3B8BD4"></div><span>A campfire — the first warmth on the plateau</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#3B8BD4"></div><span>One rough lean-to for shelter</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#3B8BD4"></div><span>Water collected from the nearby stream</span></div>
-        </div>
-        <div>
-          <div class="stage-col-label">What Aarav does</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Leaves firewood and food at the edge each night</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Drives off a predator from the tree line</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Guides safe paths for incoming survivors</span></div>
-        </div>
-      </div>
-      <div class="worship-note">No shrine yet — but Maya leaves a single stone at the plateau edge every morning. She doesn't know why. She just does.</div>
-    </div>
-
-    <div class="stage-panel" id="stage-1">
-      <div class="stage-panel-title">The settlement</div>
-      <div class="stage-pop">4–10 people &nbsp;·&nbsp; Growing capacity</div>
-      <div class="stage-cols">
-        <div>
-          <div class="stage-col-label">What gets built</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>Proper wooden huts for each family</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>A dug well for clean water</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>A small farm patch</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#1D9E75"></div><span>First prayer flags strung by the pujari</span></div>
-        </div>
-        <div>
-          <div class="stage-col-label">What Aarav does</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Blesses the farmland at night</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Hunts larger prey, leaves it at storage</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Sets first perimeter spirit wards</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Purifies the stream from early corruption</span></div>
-        </div>
-      </div>
-      <div class="worship-note">First rough shrine appears — a pile of stones with a single oil lamp. Prayer flags begin appearing between huts. The priest speaks of a guardian to anyone who will listen.</div>
-    </div>
-
-    <div class="stage-panel" id="stage-2">
-      <div class="stage-panel-title">The village</div>
-      <div class="stage-pop">11–20 people &nbsp;·&nbsp; Substantial capacity</div>
-      <div class="stage-cols">
-        <div>
-          <div class="stage-col-label">What gets built</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A healer's hut with herb garden</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A communal gathering space</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A wood perimeter fence</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>A carved shrine with a face nobody agrees on</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#BA7517"></div><span>Prayer flags across the whole plateau</span></div>
-        </div>
-        <div>
-          <div class="stage-col-label">What Aarav does</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Defends against first direct spirit attack</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Uses earth spells to reinforce the fence</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Faces the close-call where Maya almost sees him</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Receives first lore from the elder</span></div>
-        </div>
-      </div>
-      <div class="worship-note">The shrine has grown with marigold offerings. Oil lamps line the plateau edge each night. Stories of "the guardian" circulate at the communal fire.</div>
-    </div>
-
-    <div class="stage-panel" id="stage-3">
-      <div class="stage-panel-title">The plateau</div>
-      <div class="stage-pop">21–30 people &nbsp;·&nbsp; Maximum capacity — game 1</div>
-      <div class="stage-cols">
-        <div>
-          <div class="stage-col-label">What gets built</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>A market and trade space</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>A storyteller's fire separate from the main fire</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>Stone reinforcement on the perimeter</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>A watch-platform for human guards</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#534AB7"></div><span>Prayer flags visible from the spirit world as light trails</span></div>
-        </div>
-        <div>
-          <div class="stage-col-label">What Aarav does</div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Fights the Khaali's direct assault on the plateau</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Faces the choice to reveal himself or stay hidden</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Enters the ruined temple at full power</span></div>
-          <div class="stage-item"><div class="stage-dot" style="background:#888"></div><span>Prepares to cross into the between-world</span></div>
-        </div>
-      </div>
-      <div class="worship-note">Full faith system active. The shrine is elaborate. Every entrance has oil lamps. The skeptic is actively investigating. Maya leaves written offerings — she wants to talk to whoever is listening.</div>
-    </div>
-
-    <h3>Who arrives — and what they bring</h3>
-    <p>Each villager type is not just a population number. They carry knowledge that feeds directly into Aarav's spell development.</p>
-
-    <div class="grid3">
-      <div class="vil-card">
-        <div class="vil-name">The farmer</div>
-        <span class="tag tag-green">Earth fragment</span>
-        <div class="vil-body">Soil, seasons, growth. Unlocks terrain manipulation, crop blessing, root-binding spells.</div>
-      </div>
-      <div class="vil-card">
-        <div class="vil-name">The hunter</div>
-        <span class="tag tag-amber">Beast fragment</span>
-        <div class="vil-body">Tracking and predator knowledge. Unlocks hunt-assist, predator warding, and animal-communication spells.</div>
-      </div>
-      <div class="vil-card">
-        <div class="vil-name">The healer</div>
-        <span class="tag tag-blue">Healing fragment</span>
-        <div class="vil-body">Herbal and spiritual remedies. Unlocks restoration, corruption-cleansing, and affliction-curing spells.</div>
-      </div>
-      <div class="vil-card">
-        <div class="vil-name">The pujari</div>
-        <span class="tag tag-red">Ritual fragment</span>
-        <div class="vil-body">Deep spiritual tradition. Amplifies worship conversion. Unlocks ward-setting and spirit-purification spells.</div>
-      </div>
-      <div class="vil-card">
-        <div class="vil-name">The trader</div>
-        <span class="tag tag-blue">Wind fragment</span>
-        <div class="vil-body">Regional knowledge and movement. Unlocks scouting, speed, and carrying-capacity spells.</div>
-      </div>
-      <div class="vil-card">
-        <div class="vil-name">The elder</div>
-        <span class="tag tag-blue">Memory fragment</span>
-        <div class="vil-body">Oral history keeper. Unlocks lore about the Khaali and the sealed temple. Key to understanding the antagonist.</div>
-      </div>
-    </div>
-
-    <h3>Worship — how it looks</h3>
-    <div class="card">
-      <div class="worship-row">
-        <div class="worship-icon" style="background: var(--amber-bg);">🔥</div>
-        <div><div class="worship-title">The central fire</div><div class="worship-body">Low faith = a small, pale flame. High faith = a roaring golden blaze. Aarav reads the village's spiritual health without any UI, just by looking at the fire.</div></div>
-      </div>
-      <div class="worship-row">
-        <div class="worship-icon" style="background: var(--blue-bg);">🏳</div>
-        <div><div class="worship-title">Prayer flags — lungta</div><div class="worship-body">Colorful cloth flags strung between huts and poles. Stage 1 has none. By stage 4 they cover the entire plateau. In spirit-sight mode, they flutter as trails of warm light.</div></div>
-      </div>
-      <div class="worship-row">
-        <div class="worship-icon" style="background: var(--amber-bg);">🕯</div>
-        <div><div class="worship-title">Oil lamps at the plateau edge</div><div class="worship-body">Villagers leave small lamps at the edge after sunset — offerings to whatever is watching. Maya's lamp is always the first one placed each evening.</div></div>
-      </div>
-      <div class="worship-row">
-        <div class="worship-icon" style="background: #e8f0ea;">🗿</div>
-        <div><div class="worship-title">The shrine — it builds itself</div><div class="worship-body">Nobody asked the villagers to build it. They just did. Starts as a few stones. By stage 4 it has marigold garlands, incense, and a carved face that nobody quite agrees on. Aarav never sees himself in it — the face is different every time.</div></div>
-      </div>
-      <div class="worship-row">
-        <div class="worship-icon" style="background: var(--surface);">👁</div>
-        <div><div class="worship-title">Spirit-sight auras — Aarav's private view</div><div class="worship-body">In spirit-sight mode each villager glows: warm amber = high faith. Cool blue = recently spotted Aarav, faith paused. Dark gray = the skeptic — produces nothing. This is the faith "UI" — never numbers, always light.</div></div>
-      </div>
-    </div>
-
-    <h3>The seen mechanic</h3>
-    <div class="card">
-      <div class="seen-row">
-        <div style="font-size: 16px; color: var(--text3); flex-shrink: 0; margin-top: 1px;">👁</div>
-        <div><div class="seen-title">One villager sees Aarav</div><div class="seen-body">That villager's aura goes cold. Their worship pauses. They become a "questioner" — not hostile, just unsettled, looking for rational explanations. Their faith returns when enough time passes without another sighting.</div></div>
-      </div>
-      <div class="seen-row">
-        <div style="font-size: 16px; color: var(--text3); flex-shrink: 0; margin-top: 1px;">👥</div>
-        <div><div class="seen-title">Three or more see Aarav at once</div><div class="seen-body">Village-wide disruption. Multiple auras go cold. Some villagers become fearful, a few may want to leave. Faith drops sharply. Takes considerable in-game time to recover. Avoid at almost any cost.</div></div>
-      </div>
-      <div class="seen-row">
-        <div style="font-size: 16px; color: var(--text3); flex-shrink: 0; margin-top: 1px;">⭐</div>
-        <div><div class="seen-title">Maya sees Aarav — special event</div><div class="seen-body">Scripted story moment, not random detection. Maya sees enough to know it's a person, not a spirit. Her aura doesn't go cold — it changes colour entirely. She becomes a "half-knower." Her worship becomes the most powerful in the village, but she starts leaving messages at the shrine.</div></div>
-      </div>
-      <div class="seen-row">
-        <div style="font-size: 16px; color: var(--text3); flex-shrink: 0; margin-top: 1px;">⚠</div>
-        <div><div class="seen-title">The skeptic sees Aarav</div><div class="seen-body">Unlike others, the skeptic's reaction is obsession, not fear. They start investigating. This creates a slow-burn stealth side-quest through Act 2. They can become Aarav's most dangerous problem — or, depending on choices, a secret ally who keeps the truth to themselves.</div></div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 8. Regions -->
-  <section class="section" id="regions">
-    <div class="section-eyebrow">Section 08</div>
-    <div class="section-title">World regions</div>
-
-    <p>Four zones, each with a distinct atmosphere, mechanic emphasis, and story function. They unlock in order across the three acts.</p>
-
-    <div class="card">
-      <div class="region">
-        <div class="region-dot" style="background:#3B8BD4"></div>
-        <div>
-          <div class="region-name">Sindhupur — Aarav's home village</div>
-          <div class="region-body">The opening. Warm, lived-in, specific. We see it only in the prologue before it is lost. Its memory is what drives everything. Mechanically it is pure exploration and atmosphere — the player learns movement and world-feel here before anything is at stake.</div>
-        </div>
-      </div>
-      <div class="region">
-        <div class="region-dot" style="background:#1D9E75"></div>
-        <div>
-          <div class="region-name">The deep forest — Banjhakri's domain</div>
-          <div class="region-body">Strange rules, ancient tests. The Banjhakri's home operates differently from the living world — time feels off, the geometry shifts, spirits here are old and alien. The training arc happens here. Mechanically this is where spell basics are taught and the forge is first introduced.</div>
-        </div>
-      </div>
-      <div class="region">
-        <div class="region-dot" style="background:#BA7517"></div>
-        <div>
-          <div class="region-name">The ruined temple — Pashupati's grave</div>
-          <div class="region-body">A temple to a god who is no longer answering. Naga the serpent-guardian still watches over it, barely. Something was sealed inside long ago. The seal is weakening. Mechanically this zone introduces puzzle elements — reading ancient spirit-language, navigating collapsed architecture, understanding what the Khaali once was.</div>
-        </div>
-      </div>
-      <div class="region">
-        <div class="region-dot" style="background:#A32D2D"></div>
-        <div>
-          <div class="region-name">The threshold — the between-world</div>
-          <div class="region-body">The final act's arena. The plateau and forest exist here but warped — familiar geometry made wrong. From the spirit side, Aarav can see his village through the world like looking through smoked glass. All accumulated spells and faith are tested here. The Khaali is enormous and layered — made of every spirit it ever consumed. The most visually distinct zone in the game.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 9. Story -->
-  <section class="section" id="story">
-    <div class="section-eyebrow">Section 09</div>
-    <div class="section-title">Story arc</div>
-
-    <p class="lead">A complete story in three acts. Satisfying on its own. Rich enough to carry forward.</p>
-
-    <!-- Act 1 -->
-    <div class="act-block">
-      <div class="act-header act-header-blue">
-        <span class="act-label act-label-blue">Act 1 · Chapters 1–2</span>
-        <div class="act-title">Everything lost, somewhere new</div>
-        <div class="act-sub">~45 min</div>
-      </div>
-      <div class="act-body">
-        <div class="beat">
-          <div class="beat-dot" style="background:#3B8BD4"></div>
-          <div><div class="beat-title">Sindhupur — Aarav's home</div><div class="beat-body">The game opens in Aarav's village. He is ordinary, overlooked, and quietly essential to everyone around him. The player learns basic movement. This village must feel warm and real — we need to love it before it is gone.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#3B8BD4"></div>
-          <div><div class="beat-title">The Banjhakri comes at night</div><div class="beat-body">A wild, terrifying spirit tears Aarav from his home. No warning. No explanation. The village fades. Aarav wakes in the deep forest. This is not a dream.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#3B8BD4"></div>
-          <div><div class="beat-title">Forced training in the spirit forest</div><div class="beat-body">Aarav learns to interact with spirits — not fight them, listen to them. The Banjhakri is harsh, ancient, and never fully explains itself. Tutorial for spirit dialogue and the forge. Aarav wants to go home. The Banjhakri says: there may be no home to return to.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#3B8BD4"></div>
-          <div><div class="beat-title">Released onto the empty plateau</div><div class="beat-body">Aarav is placed on a bare high plateau with one instruction: protect what gathers here. The Banjhakri vanishes. Within minutes the first survivor arrives — Maya, exhausted, carrying nothing. Something destroyed her village too.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Act 2 -->
-    <div class="act-block">
-      <div class="act-header act-header-amber">
-        <span class="act-label act-label-amber">Act 2 · Chapters 3–5</span>
-        <div class="act-title">Build in secret, learn the truth</div>
-        <div class="act-sub">~2.5 hrs</div>
-      </div>
-      <div class="act-body">
-        <div class="beat">
-          <div class="beat-dot" style="background:#BA7517"></div>
-          <div><div class="beat-title">The plateau slowly fills</div><div class="beat-body">Survivors arrive from corrupted villages across the region. Each person Aarav helps deepens the village. Worship opens fully. Capacity grows as the village grows.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#BA7517"></div>
-          <div><div class="beat-title">The corruption has a name — the Khaali</div><div class="beat-body">Spirits start telling the same story: a hollow being that moves through the spirit world consuming other spirits and leaving only rot. Villages collapse where it passes because the spirits that kept the land alive are gone.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#BA7517"></div>
-          <div><div class="beat-title">The ruined temple — Pashupati's grave</div><div class="beat-body">Aarav discovers an ancient crumbling temple. Naga, a serpent-guardian spirit, still watches over it. Something was sealed inside long ago. The seal is weakening. Naga becomes Aarav's first true spirit ally.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#BA7517"></div>
-          <div><div class="beat-title">Maya almost sees him</div><div class="beat-body">Maya follows a sound one night and glimpses a silhouette. First moment the seen mechanic becomes emotionally loaded, not just mechanical. The player must choose: hide and lose her worship, or step closer to being known.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#BA7517"></div>
-          <div><div class="beat-title">The Banjhakri's secret</div><div class="beat-body">Naga reveals what the Banjhakri never said: the Khaali was a shaman trained by the Banjhakri centuries ago. It absorbed too many spirits trying to become all-powerful and hollowed itself out. The Banjhakri has been searching for someone to fix its ancient mistake ever since. Aarav was chosen — but so were others before him. None returned.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#BA7517"></div>
-          <div><div class="beat-title">The forest begins to die</div><div class="beat-body">The Khaali's corruption reaches the plateau's edges. Resources dry up. Aarav must use his spells across all fronts simultaneously — combat, food, water, wards. The builder and the fighter are now the same person under pressure.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Act 3 -->
-    <div class="act-block">
-      <div class="act-header act-header-red">
-        <span class="act-label act-label-red">Act 3 · Chapters 6–8</span>
-        <div class="act-title">Cross into the between-world</div>
-        <div class="act-sub">~1.5 hrs</div>
-      </div>
-      <div class="act-body">
-        <div class="beat">
-          <div class="beat-dot" style="background:#A32D2D"></div>
-          <div>
-            <div class="beat-title">The Khaali attacks the plateau directly</div>
-            <div class="beat-body">Corrupted spirits descend. Aarav must fight — but in the chaos, does the village finally see him?</div>
-            <div class="choice-box">
-              <div class="choice-label">Player choice</div>
-              Reveal yourself — the village survives better, worship spikes, but the relationship changes forever. Or stay hidden — harder fight, some villagers are hurt, but the sacred anonymity holds.
-            </div>
-          </div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#A32D2D"></div>
-          <div><div class="beat-title">The Banjhakri returns — the full truth</div><div class="beat-body">Weakened, the Banjhakri tells Aarav everything. The only way to stop the Khaali is to enter the between-world and confront it directly. The Banjhakri cannot go — it is too old and too known. Aarav goes alone, carrying everything the village gave him.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#A32D2D"></div>
-          <div><div class="beat-title">The between-world</div><div class="beat-body">The threshold — the spirit world bleeding into the living world. Familiar geometry made wrong. From here, Aarav can see his village through the world like looking through smoked glass. Everything he has built and everyone he has protected is visible, and unreachable, and worth fighting for.</div></div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#A32D2D"></div>
-          <div>
-            <div class="beat-title">The Khaali is not just a monster</div>
-            <div class="beat-body">Inside the final confrontation, Aarav glimpses who the Khaali once was. A name. A memory. A boy not unlike himself who wanted too much too fast. The villain has a face.</div>
-            <div class="choice-box">
-              <div class="choice-label">Final choice — shapes game 2 lore</div>
-              Destroy the Khaali completely — the spirit world stabilises, something is lost forever. Seal it again — corruption stops, but the seal will break again someday. Attempt to free the soul inside — risky, costs everything, outcome uncertain.
-            </div>
-          </div>
-        </div>
-        <div class="beat">
-          <div class="beat-dot" style="background:#A32D2D"></div>
-          <div><div class="beat-title">Ending — the plateau at dawn</div><div class="beat-body">Aarav returns. The village is alive. The forest is beginning to heal. Nobody knows what happened in the spirit world — except maybe Maya, who has started leaving offerings at the plateau edge at dawn. Not to a god. To whoever is watching.</div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 10. Characters -->
-  <section class="section" id="characters">
-    <div class="section-eyebrow">Section 10</div>
-    <div class="section-title">Characters</div>
-
-    <div class="grid2">
-      <div class="char-card">
-        <div class="char-name">Aarav</div>
-        <div class="char-role">Protagonist</div>
-        <div class="char-body">Taken before he was ready. Protective, quietly furious, deeply empathetic. Builds power not from ambition but from love for people he can never speak to. The player experiences the world entirely through him. His arc is from bewilderment to conviction.</div>
-      </div>
-      <div class="char-card">
-        <div class="char-name">The Banjhakri</div>
-        <div class="char-role">Mentor — ambiguous</div>
-        <div class="char-body">Ancient, wild, not fully good or evil. Carries guilt it cannot name. Chose Aarav for reasons it reveals only at the end — and those reasons are complicated. Disappears before the final act, leaving Aarav entirely alone in the between-world.</div>
-      </div>
-      <div class="char-card">
-        <div class="char-name">Maya</div>
-        <div class="char-role">First villager — emotional anchor</div>
-        <div class="char-body">The first survivor. Resourceful, observant, quietly spiritual. The player watches her build a life on the plateau not knowing who protects her. Her arc — from refugee to half-knower to someone leaving written offerings — is the emotional spine of the whole game.</div>
-      </div>
-      <div class="char-card">
-        <div class="char-name">The Khaali</div>
-        <div class="char-role">Antagonist — tragic</div>
-        <div class="char-body">Was a shaman like Aarav centuries ago. Chose power over balance and became hollow — empty of everything that once made it human, now trying to fill the void by consuming every spirit it finds. Not evil for its own sake. Just endlessly, desperately hungry. Aarav is looking at what he could become.</div>
-      </div>
-      <div class="char-card">
-        <div class="char-name">Naga</div>
-        <div class="char-role">Spirit ally — mentor</div>
-        <div class="char-body">Ancient serpent-guardian of the ruined temple. Knows the old history the Banjhakri deliberately kept from Aarav. Becomes his closest companion in the spirit world — the one who tells him the truth about where the Khaali came from. Old, patient, fading.</div>
-      </div>
-      <div class="char-card">
-        <div class="char-name">The skeptic</div>
-        <div class="char-role">Unnamed villager — slow-burn tension</div>
-        <div class="char-body">Doesn't believe in the divine protection. Looks for rational explanations. Starts investigating after spotting Aarav. Runs as a quiet side-thread through Act 2. Can become Aarav's most dangerous problem or — depending on choices — a secret protector who keeps the truth to themselves.</div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 11. Seeds -->
-  <section class="section" id="seeds">
-    <div class="section-eyebrow">Section 11</div>
-    <div class="section-title">Seeds for game 2</div>
-
-    <p>Game 1 is complete on its own. But it plants four deliberate seeds — questions left unanswered, threads left open. Players who finish the game will feel the pull of what comes next without the story feeling unresolved.</p>
-
-    <div class="card">
-      <div class="seed">
-        <div class="seed-icon">🔓</div>
-        <div><div class="seed-title">The temple seal is broken</div><div class="seed-body">Naga never told Aarav everything about what is inside Pashupati's grave. Something is still in there. Game 2 opens with the temple cracking open from the inside.</div></div>
-      </div>
-      <div class="seed">
-        <div class="seed-icon">👥</div>
-        <div><div class="seed-title">Other Banjhakri-trained shamans exist</div><div class="seed-body">Aarav was not the first. The Banjhakri trained others across different regions over the centuries. Some may still be alive. Some may have become something else entirely.</div></div>
-      </div>
-      <div class="seed">
-        <div class="seed-icon">👁</div>
-        <div><div class="seed-title">Maya knows something</div><div class="seed-body">She leaves offerings. She doesn't pray to a god — she prays to a person. In game 2, this knowledge becomes dangerous for her and for Aarav both.</div></div>
-      </div>
-      <div class="seed">
-        <div class="seed-icon">❓</div>
-        <div><div class="seed-title">What is the Banjhakri</div><div class="seed-body">Aarav never got a real answer. The spirit is older than any mythology he knows. Game 2 begins to unravel that history — and what it reveals changes everything about Aarav's own origin.</div></div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 12. Opening Scene -->
-  <section class="section" id="opening">
-    <div class="section-eyebrow">Section 12</div>
-    <div class="section-title">Opening scene — full text</div>
-
-    <p>The game opens without a title card. No logo. No loading screen. Just the smell of smoke and lentils. Written to be accessible to a global audience — the culture lives in the atmosphere, not the vocabulary.</p>
-
-    <div class="scene-wrapper">
-      <div class="scene-header">Banjhakri — opening scene</div>
-      <div class="scene-title">Sindhupur. The last evening.</div>
-      <div class="scene-body">
-        <p>The smell of the village reached you before the village did.</p>
-        <p>Smoke first — pine wood and dried dung, familiar as breathing. Then lentil stew simmering somewhere close, heavy with turmeric and the sharp sweetness of oil hit against a hot pan. Then marigolds, strings of them, hanging from every doorframe because yesterday had been a prayer day and nobody had taken them down yet. Orange petals going brown at the edges. Still holding their smell.</p>
-        <p>Aarav had walked this path from the lower field back to the village a thousand times. He knew where the ground dipped near the old tree, where the stone wall had a gap his cousin had knocked through three summers ago and never told anyone about, where the neighbor's dogs would bark twice and then go quiet when they recognized his footstep. He knew all of it the way he knew the lines on his own hands — without thinking, without seeing. Just known.</p>
-        <p>He was fifteen and had never once been remarkable.</p>
-        <p>This was not a complaint. It was simply true. His older brother Rajan could fix any tool that broke, and people came from two valleys over to say so. His mother made the best fried bread rings at the winter festival, and the priest had said so publicly for six years running. Even his little sister Priya, who was eight and mostly interested in mud and disagreements, had a gift for remembering songs — whole songs, first hearing, like water filling a vessel.</p>
-        <p>Aarav helped. He carried things. He remembered to fill the water before anyone asked. He was the one who sat with the old man at the end of the lane when his joints hurt too much to walk to the fire himself, and they would share a silence that neither of them felt the need to break. He was not special. He was useful. There is a kind of love in that, he thought, though he would never have said so out loud.</p>
-        <p>The sun had gone behind the western ridge. The sky above Sindhupur was doing what it always did this time of year — turning the color of ember, then copper, then a bruised purple that lasted exactly as long as a held breath before the dark came. The first stars were already out over the mountain's shoulder. Aarav stopped at the old resting stone under the platform tree and set down his basket and looked at them for a moment.</p>
-        <p>The mountain was always there. He had spent his whole life under it. It never changed expression — it was simply enormous and permanent and indifferent in the way that very old things are indifferent. But he had always found it comforting rather than cold. Something that large and that unchanging made the village feel cradled rather than small.</p>
-        <p>He picked up his basket and walked home.</p>
-      </div>
-
-      <div class="scene-divider">— — —</div>
-
-      <div class="scene-body">
-        <p>The evening passed the way evenings did.</p>
-        <p>Rice and stew eaten together on the floor, Priya complaining that her portion had less butter than Rajan's, their mother ignoring her with the fluency of long practice. Their father came in late from the upper field smelling of earth and effort, said almost nothing, ate everything on his plate, and fell half-asleep against the wall with his head tipping forward in that way that always made Priya laugh — the specific laugh she only produced when she was trying very hard not to. Aarav washed the plates. Rajan sharpened something in the corner. The oil lamp made everyone's face warm and unserious.</p>
-        <p>This was the ordinary. He did not know to memorize it.</p>
-        <p>Later, when Priya had been put to bed and Rajan had gone out to talk to the girl from the next house — the one he had been finding increasingly interesting excuses to visit — Aarav sat on the threshold of the front door with a cup of hot tea warming his hands and looked at the village in the dark.</p>
-        <p>The fires were low. The prayer flags between the houses moved without sound in a wind too gentle to feel. A child was crying somewhere near the far end of the lane and then wasn't. Two men were talking across the way, their voices a low murmur that reached him as tone without words. The dogs were quiet.</p>
-        <p>He thought about nothing in particular. He was good at this.</p>
-        <p>He did not notice when the dogs stopped being quiet in the way dogs are quiet when they are resting, and became quiet in the way dogs are quiet when they are afraid.</p>
-      </div>
-
-      <div class="scene-divider">— — —</div>
-
-      <div class="scene-body">
-        <p>The forest edge was thirty meters from the last house.</p>
-        <p>It was a wall of darkness even on clear nights — the trees grew old and dense here, rhododendron and oak tangled together, the undergrowth thick enough that the moonlight never reached the ground. In his whole life, Aarav had never once seen anything come out of that tree line after dark that surprised him. Deer sometimes. Once, when he was nine, a small black bear that Rajan had thrown a pot at until it left.</p>
-        <p>The first sign was the birds.</p>
-        <p>Not that they made sound — that they stopped. The whole forest had been making its night-noise, the insects and the small creatures doing their small work, and then it simply ceased, all at once, like a hand laid flat over a drum. The silence was so complete that Aarav heard his own heartbeat before he understood why he could hear it.</p>
-        <p>He stood up.</p>
-        <p>The second sign was the smell. Something wrong underneath the pine and the cold mountain air — something wet and very old, the smell of soil turned up from deep below where the light never goes, the smell of a room that hasn't been opened in a century.</p>
-        <p>The third sign was movement at the tree line.</p>
-        <p>He could not have said what he saw. He was not sure his eyes were working the way eyes were supposed to work. The darkness seemed to be gathering itself, pulling inward, and then something at the edge of the darkness was standing where nothing had been standing before. It was tall. It was wrong in a way that his mind kept sliding away from, the way the eye slides away from something that shouldn't be where it is. He thought he saw hair, matted and enormous, hanging past what would have been shoulders on a person. He thought he saw feet — and then he stopped thinking about the feet because his body had begun to be very afraid.</p>
-        <p>The dogs were making a sound now. Not barking. The other sound dogs make.</p>
-        <p>"Hello?" he said. Barely a whisper, the way you would speak to something you were not certain could hear you. Or something you were not certain you wanted to hear you.</p>
-        <p>The thing at the tree line tilted its head.</p>
-        <p>Later — much later, in a forest that was not this forest, sitting across from something he had learned to stop being afraid of even though he would never stop finding it strange — he would try to explain to himself what happened next. He would not be able to. There was a moment in which he was standing at the threshold of his home with his cup of tea still in his hand. Then there was another moment, and in that moment he was not.</p>
-        <p>The cup hit the stone step.</p>
-        <p>The tea spread in the dark.</p>
-        <p>The prayer flags moved in a wind that came from nowhere.</p>
-        <p>And Sindhupur, which had held Aarav's entire world for fifteen years, went on breathing without him — the low fires, the quiet lane, the sleeping child, his mother's voice beginning to call his name from inside — not knowing yet that the space where he had been was now simply empty, the way a pocket feels empty when you reach for something you've carried so long you forgot it was ever there.</p>
-      </div>
-
-      <div class="scene-direction">
-        The screen holds on the empty threshold.<br>
-        The tea, still spreading.<br>
-        Then: darkness.<br>
-        Then: forest.<br><br>
-        — End of opening scene —<br>
-        Next: Aarav wakes in the deep forest. The Banjhakri is watching.
-      </div>
-    </div>
-  </section>
-
-
-  <!-- 13. Team -->
-  <section class="section" id="team">
-    <div class="section-eyebrow">Section 13</div>
-    <div class="section-title">Team &amp; roles</div>
-
-    <p>Three people. Voluntary, no crunch. Clear ownership is what stops a small team from spinning. Everybody helps everywhere — but somebody owns each area.</p>
-
-    <div class="grid3">
-      <div class="role-card">
-        <div class="role-title">Developer</div>
-        <div class="role-sub">Owns the code</div>
-        <ul class="role-list">
-          <li>Unity 2D implementation</li>
-          <li>Core systems — movement, combat, save</li>
-          <li>Spirit-sight mode</li>
-          <li>Village simulation logic</li>
-          <li>Spell forge backend</li>
-          <li>Performance and optimization</li>
-          <li>Steam integration (Steamworks)</li>
-        </ul>
-      </div>
-      <div class="role-card">
-        <div class="role-title">Artist</div>
-        <div class="role-sub">Owns the visuals</div>
-        <ul class="role-list">
-          <li>World art — all four zones</li>
-          <li>Character and spirit design</li>
-          <li>Animation (2D)</li>
-          <li>UI and HUD design</li>
-          <li>Prayer flags, shrines, worship visuals</li>
-          <li>Between-world visual style</li>
-          <li>Marketing art and Steam page</li>
-        </ul>
-      </div>
-      <div class="role-card">
-        <div class="role-title">Writer / Designer</div>
-        <div class="role-sub">Owns the story</div>
-        <ul class="role-list">
-          <li>Narrative — all dialogue and scenes</li>
-          <li>Lore bible and world-building</li>
-          <li>Level design and zone layout</li>
-          <li>Spirit quest design</li>
-          <li>Player choices and consequences</li>
-          <li>Sound direction and music brief</li>
-          <li>GDD maintenance</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="callout callout-green" style="margin-top: 1.5rem;">
-      <div class="callout-label">Ground rule</div>
-      <p>No decision needs a meeting. The person who owns the area makes the call. Big decisions — something that affects all three areas — get a quick conversation, not a vote. Speed and momentum matter more than consensus on the small stuff.</p>
-    </div>
-  </section>
-
-
-  <!-- 14. Next Steps -->
-  <section class="section" id="next">
-    <div class="section-eyebrow">Section 14</div>
-    <div class="section-title">What to build next</div>
-
-    <p>The GDD is the foundation. Now the work begins. These are the immediate next steps in rough priority order.</p>
-
-    <div class="card">
-      <div class="next-item"><div class="next-num">1</div><div><strong>Unity prototype — the core loop.</strong> Get Aarav moving in a 2D top-down space. One spirit to interact with. One spell to discover. One villager to help. Prove the loop feels good before building anything else.</div></div>
-      <div class="next-item"><div class="next-num">2</div><div><strong>Visual direction decision.</strong> Pixel art or hand-drawn? This decision affects everything — art pipeline, file sizes, animation complexity, and final feel. Prototype both for one week and pick one permanently.</div></div>
-      <div class="next-item"><div class="next-num">3</div><div><strong>Opening scene — scene 2.</strong> Aarav wakes in the deep forest. The Banjhakri is watching. Write and storyboard this scene to establish how the game's storytelling works in practice.</div></div>
-      <div class="next-item"><div class="next-num">4</div><div><strong>Village simulation — stage 1.</strong> Build the plateau. Place Maya. Make the first anonymous help action work end-to-end: Aarav hunts, leaves food, Maya's faith increases, capacity grows.</div></div>
-      <div class="next-item"><div class="next-num">5</div><div><strong>Steam page — coming soon.</strong> Even at this stage, a Coming Soon page on Steam costs nothing and starts building wishlist count. A wishlist is a promise from a player. Collect them early.</div></div>
-      <div class="next-item"><div class="next-num">6</div><div><strong>Lore bible — internal document.</strong> The full history of the world behind what players see. The Khaali's backstory in detail. The Banjhakri's true origin. The sealed temple. Written for the team, not the players — so every decision is grounded in the same shared truth.</div></div>
-    </div>
-
-    <div class="callout" style="margin-top: 1.5rem;">
-      <div class="callout-label">The mission</div>
-      <p>Make game 1 so complete, so honest, and so distinctly itself that players finish it and immediately want to know what happened next. Not a perfect game — a true one. Modulifyr Speedline's identity gets built here, in this game, in this first year. Make it count.</p>
-    </div>
-
-    <div class="divider"></div>
-    <p style="font-size: 13px; color: var(--text3); text-align: center;">Banjhakri GDD v1.0 &nbsp;·&nbsp; Modulifyr Speedline &nbsp;·&nbsp; May 2026</p>
-  </section>
+  <div class="callout callout-purple">
+    <div class="callout-label">On co-op architecture</div>
+    <p>The EventBus system already built routes all game events through a central pub/sub. Extending this to route events over Steam's networking layer is the cleanest possible path to co-op — significantly less rework than most multiplayer implementations. This is why shipping single-player first and adding co-op post-launch is the right call, not a compromise.</p>
+  </div>
+</section>
+
+<!-- 15 Team -->
+<section class="section" id="team">
+  <div class="section-eyebrow">Section 15</div>
+  <div class="section-title">Team &amp; roles</div>
+  <p>Three people. Voluntary, no crunch. Clear ownership stops a small team from spinning. Everybody helps everywhere — but somebody owns each area.</p>
+  <div class="grid3">
+    <div class="role-card"><div class="role-title">Developer</div><div class="role-sub">Owns the code</div><ul class="role-list"><li>Unity 2D — all core systems</li><li>DetectionSystem, VisionCone, Stealth</li><li>Village simulation logic</li><li>Spell forge backend</li><li>Save system (file-based JSON)</li><li>Steam integration (Steamworks)</li><li>Performance and optimization</li></ul></div>
+    <div class="role-card"><div class="role-title">Artist</div><div class="role-sub">Owns the visuals</div><ul class="role-list"><li>World art — all four zones</li><li>All five character designs</li><li>Spirit and NPC design</li><li>Animation (2D)</li><li>UI, HUD, and menus</li><li>Worship visuals — flags, shrines, lamps</li><li>Steam page and marketing art</li></ul></div>
+    <div class="role-card"><div class="role-title">Writer / Designer</div><div class="role-sub">Owns the story</div><ul class="role-list"><li>All dialogue — five character variants</li><li>Lore bible and world-building</li><li>Level and zone design</li><li>Spirit quest design</li><li>Player choices and consequences</li><li>Sound direction and music brief</li><li>GDD maintenance</li></ul></div>
+  </div>
+  <div class="callout callout-green" style="margin-top:1.5rem">
+    <div class="callout-label">Ground rule</div>
+    <p>No decision needs a meeting. The person who owns the area makes the call. Big decisions — something that affects all three areas — get a quick conversation, not a vote. Speed and momentum matter more than consensus on the small stuff.</p>
+  </div>
+</section>
+
+<!-- 16 Next Steps -->
+<section class="section" id="next">
+  <div class="section-eyebrow">Section 16</div>
+  <div class="section-title">What to build next</div>
+  <p>The GDD is the foundation. The code architecture is solid. The DetectionSystem is implemented. Now the work begins moving from design to playable.</p>
+  <div class="card">
+    <div class="next-item"><div class="next-num">1</div><div><strong>Fix SaveManager → file-based JSON.</strong> Small change. Do it before writing any more features on top of PlayerPrefs. 20 minutes of work that avoids a painful migration later.</div></div>
+    <div class="next-item"><div class="next-num">2</div><div><strong>Decide: top-down or isometric.</strong> The art pipeline cannot start until this is settled. Top-down is safer for a first game and a three-person team. Isometric looks richer but every sprite must be drawn at the 2:1 angle. One week of prototype, then lock it.</div></div>
+    <div class="next-item"><div class="next-num">3</div><div><strong>First prototype scene.</strong> One character (Aarav) moving in a test scene. One spirit to interact with. One villager (Maya) with faith tracking. Spirit sight toggle works. Day/night cycle runs. That is it. If the loop feels good at this scale, you are building the right game.</div></div>
+    <div class="next-item"><div class="next-num">4</div><div><strong>Character selection screen.</strong> Simple. Five portraits, five stat readouts, one confirm button. No unlocking — all five available immediately. Establish the UI pattern for the whole game here.</div></div>
+    <div class="next-item"><div class="next-num">5</div><div><strong>Write the other four opening scenes.</strong> Sita's jungle home. Dawa's high-altitude monastery. Prem's western highland village. Kamala's fortified compound. Same structure as Aarav's, completely different texture. This is the writer's first major deliverable.</div></div>
+    <div class="next-item"><div class="next-num">6</div><div><strong>Steam Coming Soon page.</strong> Even now. A Coming Soon page costs nothing and starts collecting wishlists. A wishlist is a player who has already said yes. Collect them from day one.</div></div>
+  </div>
+  <div class="callout" style="margin-top:1.5rem">
+    <div class="callout-label">The mission</div>
+    <p>Make game 1 so complete, so honest, and so distinctly itself that players finish it and immediately want to know what happened to the other four shamans. The franchise starts here. Modulifyr Speedline's identity gets built in this first year. Make it count.</p>
+  </div>
+  <div class="divider"></div>
+  <p style="font-size:13px;color:var(--text3);text-align:center">Banjhakri GDD v1.1 &nbsp;·&nbsp; Modulifyr Speedline &nbsp;·&nbsp; Updated May 2026</p>
+</section>
 
 </main>
 </div>
-
 <script>
-  function showStage(n) {
-    document.querySelectorAll('.stage-tab').forEach((t, i) => t.classList.toggle('active', i === n));
-    document.querySelectorAll('.stage-panel').forEach((p, i) => p.classList.toggle('active', i === n));
-  }
+function showStage(n){
+  document.querySelectorAll('.stage-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  document.querySelectorAll('.stage-panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+}
 </script>
-
 </body>
 </html>

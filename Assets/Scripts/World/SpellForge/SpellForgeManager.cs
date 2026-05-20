@@ -41,13 +41,13 @@ public class SpellForgeManager : MonoBehaviour
         foreach (var recipe in recipes)
         {
             if (recipe.Matches(fragments, spells))
-                return AttemptRecipe(recipe);
+                return AttemptRecipe(recipe, cost);
         }
 
-        return AttemptProcedural(fragments, spells);
+        return AttemptProcedural(fragments, spells, cost);
     }
 
-    ForgeResult AttemptRecipe(SpellRecipe recipe)
+    ForgeResult AttemptRecipe(SpellRecipe recipe, float totalCost)
     {
         float roll = Random.value;
 
@@ -64,19 +64,37 @@ public class SpellForgeManager : MonoBehaviour
         else
         {
             float returned = recipe.spiritCost * recipe.spiritReturnOnFail;
+            string hint = recipe.hintFragment;
+
+            var shaman = GameManager.Instance.GetSelectedShaman();
+            if (shaman != null && shaman.playstyle == ShamanPlaystyle.SpellMastery)
+            {
+                returned = totalCost * 0.5f;
+                if (string.IsNullOrEmpty(hint))
+                {
+                    if (recipe.requiredFragments != null && recipe.requiredFragments.Length > 0)
+                    {
+                        hint = recipe.requiredFragments[0];
+                    }
+                }
+            }
+
             GameManager.Instance.ModifySpiritPower(returned);
 
-            if (!string.IsNullOrEmpty(recipe.hintFragment))
-                GameManager.Instance.AddSpiritFragment(recipe.hintFragment);
+            if (!string.IsNullOrEmpty(hint))
+                GameManager.Instance.AddSpiritFragment(hint);
 
-            return ForgeResult.Failure(returned, recipe.hintFragment);
+            return ForgeResult.Failure(returned, hint);
         }
     }
 
-    ForgeResult AttemptProcedural(string[] fragments, string[] spells)
+    ForgeResult AttemptProcedural(string[] fragments, string[] spells, float totalCost)
     {
         if (combinationRules == null || combinationRules.Length == 0)
+        {
+            HandleForgeFailureNoRecipe(totalCost);
             return ForgeResult.NoRecipeMatch();
+        }
 
         foreach (var rule in combinationRules)
         {
@@ -92,11 +110,24 @@ public class SpellForgeManager : MonoBehaviour
                         return ForgeResult.FullSuccess(spell);
                     }
                 }
+                HandleForgeFailureNoRecipe(totalCost);
                 return ForgeResult.NoRecipeMatch();
             }
         }
 
+        HandleForgeFailureNoRecipe(totalCost);
         return ForgeResult.NoRecipeMatch();
+    }
+
+    void HandleForgeFailureNoRecipe(float totalCost)
+    {
+        float returned = 0f;
+        var shaman = GameManager.Instance.GetSelectedShaman();
+        if (shaman != null && shaman.playstyle == ShamanPlaystyle.SpellMastery)
+        {
+            returned = totalCost * 0.5f;
+            GameManager.Instance.ModifySpiritPower(returned);
+        }
     }
 
     float CalculateCost(string[] fragments, string[] spells)
