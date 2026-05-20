@@ -23,6 +23,17 @@ public class VillagerController : MonoBehaviour
     private bool playerNearby;
     private bool wasSeenThisSession;
 
+    [Header("Wandering")]
+    [SerializeField] private float moveSpeed = 1.5f;
+    [SerializeField] private float wanderRadius = 5f;
+    [SerializeField] private float minWaitTime = 2f;
+    [SerializeField] private float maxWaitTime = 6f;
+
+    private Vector2 startPosition;
+    private Vector2 targetPosition;
+    private float waitTimer;
+    private VillagerState currentState = VillagerState.Idle;
+
     public string VillagerId => data?.villagerId ?? "";
     public VillagerData Data => data;
     public bool FaithPaused => faithPaused;
@@ -36,6 +47,9 @@ public class VillagerController : MonoBehaviour
     void Awake()
     {
         allRenderers = GetComponentsInChildren<SpriteRenderer>();
+        startPosition = transform.position;
+        targetPosition = startPosition;
+        SetNewWanderTarget();
     }
 
     void Start()
@@ -73,7 +87,43 @@ public class VillagerController : MonoBehaviour
             }
         }
 
+        HandleWandering();
         AuraPulse();
+    }
+
+    void HandleWandering()
+    {
+        if (faithPaused && isSkeptic)
+        {
+            // Skeptics might freeze or look around when they see something
+            return; 
+        }
+
+        switch (currentState)
+        {
+            case VillagerState.Idle:
+                waitTimer -= Time.deltaTime;
+                if (waitTimer <= 0f)
+                {
+                    SetNewWanderTarget();
+                    currentState = VillagerState.Wandering;
+                }
+                break;
+            case VillagerState.Wandering:
+                transform.position = Vector2.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
+                if (Vector2.Distance(transform.position, targetPosition) < 0.1f)
+                {
+                    currentState = VillagerState.Idle;
+                    waitTimer = Random.Range(minWaitTime, maxWaitTime);
+                }
+                break;
+        }
+    }
+
+    void SetNewWanderTarget()
+    {
+        Vector2 randomOffset = Random.insideUnitCircle * wanderRadius;
+        targetPosition = startPosition + randomOffset;
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -179,6 +229,12 @@ public class VillagerController : MonoBehaviour
         Warm,
         Cold,
         Dark
+    }
+
+    public enum VillagerState
+    {
+        Idle,
+        Wandering
     }
 }
 

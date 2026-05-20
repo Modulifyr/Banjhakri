@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db0948a12227736409a67d5adfbd4074, type: 3}
+  m_Name: Shaman_Aarav
+  m_EditorClassIdentifier: Assembly-CSharp::ShamanData
+  shamanId: Aarav
+  displayName: Aarav
+  region: Central Nepal highlands
+  tradition: Hindu-animist tradition
+  description: Balanced across every stat. The intended first experience. He is protective,
+    quietly determined, and deeply empathetic.
+  specialAbilityName: Village bond
+  specialAbilityDescription: Survivors from his home region arrive on the plateau
+    slightly earlier.
+  speed: 3
+  spells: 3
+  faith: 3
+  spirit: 3
+  stealth: 3
+  startingSpiritFragments:
+  - Earth
+  spiritAffinity: Earth / Memory
+  playstyle: 0
+  portrait: {fileID: 0}
+  primaryColor: {r: 0.2, g: 0.6, b: 0.3, a: 1}
+  secondaryColor: {r: 0.9, g: 0.5, b: 0.2, a: 1}
