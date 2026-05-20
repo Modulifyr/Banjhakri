@@ -63,7 +63,7 @@ public class DetectionSystem : MonoBehaviour
     private void RefreshConeList()
     {
         _allCones.Clear();
-        _allCones.AddRange(FindObjectsOfType<VisionConeController>());
+        _allCones.AddRange(FindObjectsByType<VisionConeController>());
     }
 
     // ── Core event handler ─────────────────────────────────

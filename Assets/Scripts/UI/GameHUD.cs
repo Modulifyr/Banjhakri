@@ -151,7 +151,7 @@ public class GameHUD : MonoBehaviour
 
     void UpdateCooldownDisplays()
     {
-        var caster = FindObjectOfType<SpellCaster>();
+        var caster = FindAnyObjectByType<SpellCaster>();
         if (caster == null) return;
 
         for (int i = 0; i < spellCooldownFills.Length; i++)
@@ -166,7 +166,7 @@ public class GameHUD : MonoBehaviour
 
     void OnSpellSelected(SpellSelectedEvent evt)
     {
-        if (evt.spell?.icon != null && spellSlotImages.Length > 0)
+        if (evt.spell != null && evt.spell.icon != null && spellSlotImages.Length > 0)
         {
             spellSlotImages[0].sprite = evt.spell.icon;
         }

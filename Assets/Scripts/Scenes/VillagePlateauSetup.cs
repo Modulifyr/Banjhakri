@@ -26,20 +26,20 @@ public class VillagePlateauSetup : MonoBehaviour
 
     void SetupPlayer()
     {
-        var player = FindObjectOfType<PlayerController>();
+        var player = FindAnyObjectByType<PlayerController>();
         if (player == null) return;
 
         if (playerSpawn != null)
             player.transform.position = playerSpawn.position;
 
-        var cam = FindObjectOfType<IsometricCameraController>();
+        var cam = FindAnyObjectByType<IsometricCameraController>();
         if (cam != null) cam.SetTarget(player.transform);
     }
 
     void SetupVillage()
     {
         if (villageManager == null)
-            villageManager = FindObjectOfType<VillageManager>();
+            villageManager = FindAnyObjectByType<VillageManager>();
 
         if (villageManager == null)
         {
@@ -75,7 +75,7 @@ public class VillagePlateauSetup : MonoBehaviour
 
     Transform GetSpawnPoint(string name)
     {
-        var spawns = FindObjectsOfType<Transform>();
+        var spawns = FindObjectsByType<Transform>();
         foreach (var s in spawns)
         {
             if (s.name.Contains(name)) return s;
@@ -86,7 +86,7 @@ public class VillagePlateauSetup : MonoBehaviour
     void SetupTime()
     {
         GameManager.Instance.State.timeOfDay = startingTimeOfDay;
-        var timeManager = FindObjectOfType<TimeManager>();
+        var timeManager = FindAnyObjectByType<TimeManager>();
         if (timeManager != null)
             timeManager.SetTime(startingTimeOfDay);
     }
@@ -94,13 +94,13 @@ public class VillagePlateauSetup : MonoBehaviour
     void SetupWorld()
     {
         if (forestEntrances == null || forestEntrances.Length == 0)
-            forestEntrances = FindObjectsOfType<ForestEntrance>();
+            forestEntrances = FindObjectsByType<ForestEntrance>();
     }
 
     public void BootstrapScene()
     {
         if (villageManager == null)
-            villageManager = FindObjectOfType<VillageManager>();
+            villageManager = FindAnyObjectByType<VillageManager>();
 
         if (villageManager == null)
         {

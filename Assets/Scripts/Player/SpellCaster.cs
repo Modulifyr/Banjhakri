@@ -229,7 +229,7 @@ public class SpellCaster : MonoBehaviour
 
     void Unbind()
     {
-        var spirits = FindObjectsOfType<SpiritController>();
+        var spirits = FindObjectsByType<SpiritController>();
         foreach (var s in spirits)
         {
             var rb = s.GetComponent<Rigidbody2D>();

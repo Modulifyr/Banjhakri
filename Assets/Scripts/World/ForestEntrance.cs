@@ -85,7 +85,7 @@ public class ForestEntrance : MonoBehaviour
         GameManager.Instance.Save();
         SceneController.Instance.TransitionToScene(targetScene, () =>
         {
-            var setup = FindObjectOfType<VillagePlateauSetup>();
+            var setup = FindAnyObjectByType<VillagePlateauSetup>();
             if (setup != null)
                 setup.OnForestEntranceTriggered(this);
         });
@@ -94,6 +94,6 @@ public class ForestEntrance : MonoBehaviour
 
 public class GameStartedEvent
 {
-    public static GameStartedEvent Default = new GameStartedEvent();
+    public static GameStartedEvent Default = new();
     private GameStartedEvent() { }
 }

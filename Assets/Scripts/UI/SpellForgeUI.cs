@@ -31,13 +31,13 @@ public class SpellForgeUI : MonoBehaviour
     [SerializeField] private Button fragmentTabButton;
     [SerializeField] private Button spellsTabButton;
 
-    private readonly List<string> selectedFragments = new List<string>();
+    private readonly List<string> selectedFragments = new();
     private SpellForgeManager forgeManager;
     private bool isOpen;
 
     void Awake()
     {
-        forgeManager = FindObjectOfType<SpellForgeManager>();
+        forgeManager = FindAnyObjectByType<SpellForgeManager>();
         gameObject.SetActive(false);
     }
 

@@ -49,13 +49,13 @@ public class SceneAutoSetup : MonoBehaviour
             go.AddComponent<GameManager>();
         }
 
-        if (FindObjectOfType<SceneController>() == null)
+        if (FindAnyObjectByType<SceneController>() == null)
         {
             var sc = new GameObject("SceneController");
             sc.AddComponent<SceneController>();
         }
 
-        if (FindObjectOfType<DialogueManager>() == null)
+        if (FindAnyObjectByType<DialogueManager>() == null)
         {
             var dm = new GameObject("DialogueManager");
             dm.AddComponent<DialogueManager>();
@@ -75,7 +75,7 @@ public class SceneAutoSetup : MonoBehaviour
 
         if (autoCreatePlayer)
         {
-            var player = FindObjectOfType<PlayerController>();
+            var player = FindAnyObjectByType<PlayerController>();
             if (player != null)
                 iso.SetTarget(player.transform);
         }
@@ -83,7 +83,7 @@ public class SceneAutoSetup : MonoBehaviour
 
     void EnsurePlayerExists()
     {
-        if (FindObjectOfType<PlayerController>() != null) return;
+        if (FindAnyObjectByType<PlayerController>() != null) return;
 
         GameObject player;
         if (playerPrefab != null)
@@ -91,7 +91,7 @@ public class SceneAutoSetup : MonoBehaviour
         else
             player = CreateDefaultPlayer();
 
-        var cam = FindObjectOfType<IsometricCameraController>();
+        var cam = FindAnyObjectByType<IsometricCameraController>();
         if (cam != null) cam.SetTarget(player.transform);
     }
 
@@ -113,7 +113,7 @@ public class SceneAutoSetup : MonoBehaviour
 
     void EnsureGroundExists()
     {
-        if (FindObjectOfType<Collider2D>() != null) return;
+        if (FindAnyObjectByType<Collider2D>() != null) return;
 
         var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
         go.name = "Ground";

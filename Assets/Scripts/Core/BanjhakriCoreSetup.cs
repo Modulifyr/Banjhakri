@@ -34,19 +34,19 @@ public class BanjhakriCoreSetup : MonoBehaviour
             gm.name = "GameManager";
         }
 
-        if (FindObjectOfType<SceneController>() == null)
+        if (FindAnyObjectByType<SceneController>() == null)
         {
             var sc = new GameObject("SceneController").AddComponent<SceneController>();
             sc.name = "SceneController";
         }
 
-        if (FindObjectOfType<DialogueManager>() == null)
+        if (FindAnyObjectByType<DialogueManager>() == null)
         {
             var dm = new GameObject("DialogueManager").AddComponent<DialogueManager>();
             dm.name = "DialogueManager";
         }
 
-        if (FindObjectOfType<TimeManager>() == null)
+        if (FindAnyObjectByType<TimeManager>() == null)
         {
             var tm = new GameObject("TimeManager").AddComponent<TimeManager>();
             tm.name = "TimeManager";
@@ -65,7 +65,7 @@ public class BanjhakriCoreSetup : MonoBehaviour
 
     void CreateHUD()
     {
-        if (FindObjectOfType<GameHUD>() != null) return;
+        if (FindAnyObjectByType<GameHUD>() != null) return;
 
         var uiRoot = new GameObject("Canvas");
         var canvas = uiRoot.AddComponent<Canvas>();
